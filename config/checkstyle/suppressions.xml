@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+        "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+        "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+
+<suppressions>
+    <!--
+        Keep suppressions narrow and intentional.
+
+        Example for future targeted suppression:
+
+        <suppress
+            files=".*Generated.*\.java"
+            checks="LineLength|MethodLength"
+        />
+    -->
+    <suppress files=".*[/\\]generated[/\\].*" checks=".*"/>
+</suppressions>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<verification-metadata
+        xmlns="https://schema.gradle.org/dependency-verification"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="https://schema.gradle.org/dependency-verification https://schema.gradle.org/dependency-verification/dependency-verification-1.3.xsd">
+    <configuration>
+        <verify-metadata>true</verify-metadata>
+        <verify-signatures>false</verify-signatures>
+    </configuration>
+
+    <!--
+        Placeholder only.
+
+        This file does not verify any dependency yet because no dependency
+        checksums are declared below.
+
+        Generate real verification metadata with:
+
+            ./gradlew \-\-write-verification-metadata sha256 help
+
+        After generation, review the produced checksums before committing.
+    -->
+    <components/>
+</verification-metadata>

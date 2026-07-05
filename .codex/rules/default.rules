@@ -1,0 +1,32 @@
+prefix_rule(
+    pattern = ["./gradlew", "test"],
+    decision = "allow",
+    justification = "Allow Gradle unit tests without approval",
+    match = [
+        "./gradlew test",
+    ],
+)
+
+prefix_rule(
+    pattern = ["./gradlew", "check"],
+    decision = "allow",
+    justification = "Allow Gradle validation without approval",
+    match = [
+        "./gradlew check",
+    ],
+)
+
+prefix_rule(
+    pattern = ["./gradlew", "build"],
+    decision = "allow",
+    justification = "Allow project build without approval",
+    match = [
+        "./gradlew build",
+    ],
+)
+
+prefix_rule(
+    pattern = ["rm", "-rf"],
+    decision = "forbidden",
+    justification = "Do not allow destructive recursive deletion",
+)
