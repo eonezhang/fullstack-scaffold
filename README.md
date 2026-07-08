@@ -138,6 +138,140 @@ Generate full coverage for all modules and all test layers:
 ./gradlew jacocoAllModulesReport
 ```
 
+## Docker images
+
+Default Docker base images live in `gradle.properties`:
+
+```properties
+docker.base-image.java=registry://eclipse-temurin:25-jre
+docker.base-image.spring-boot=registry://eclipse-temurin:25-jre
+docker.base-image.java-local-tar=tar://base-image.tar
+docker.base-image.java-local-daemon=docker://java-base:dev
+```
+
+Supported base image source types:
+
+- `registry://...` for public or private registries
+- `docker://...` for a base image that already exists in the local Docker daemon
+- `tar://...` for a base image tarball on disk
+- no prefix also works and is treated by Jib as a registry image
+
+Relative `tar://` paths are resolved from the repository root so one root
+catalog entry can be reused by every module.
+
+Each Docker-enabled module can override the catalog key, the exact base image
+source, or the target image name in its own `build.gradle.kts`.
+
+Example:
+
+```kotlin
+dockerImage {
+    baseImageName.set("spring-boot")
+    imageName.set("docker.io/cn.tripcrm/webapp")
+}
+```
+
+If a module needs a one-off base image source that is not in `gradle.properties`:
+
+```kotlin
+dockerImage {
+    baseImageSource.set("registry://registry.company.example/runtime/java:25")
+    imageName.set("docker.io/cn.tripcrm/webapp")
+}
+```
+
+Use a local tarball:
+
+```kotlin
+dockerImage {
+    baseImageSource.set("tar://base-image.tar")
+    imageName.set("docker.io/cn.tripcrm/webapp")
+}
+```
+
+Use a local Docker daemon image:
+
+```kotlin
+dockerImage {
+    baseImageSource.set("docker://webapp-base:dev")
+    imageName.set("docker.io/cn.tripcrm/webapp")
+}
+```
+
+Legacy compatibility:
+
+```kotlin
+dockerImage {
+    baseImage.set("eclipse-temurin:25-jre-alpine")
+}
+```
+
+`baseImageSource` wins over `baseImage`, and `baseImage` wins over
+`baseImageName`.
+
+Private registry authentication still uses Jib's standard mechanisms such as
+Docker config files and credential helpers.
+
+The final tag is always the root `version` from `gradle.properties`, so
+`imageName.set("docker.io/cn.tripcrm/webapp")` produces
+`docker.io/cn.tripcrm/webapp:<version>`.
+
+Build images:
+
+```bash
+./gradlew :app:buildLocalImage
+./gradlew :webapp:buildRemoteImage
+```
+---
+
+- Docker base image catalog belongs in root `gradle.properties` under `docker.base-image.<name>`. Catalog values may be plain registry refs or full Jib source strings such as `registry://...`, `docker://...`, and `tar://...`.
+- Docker-enabled modules here should override `dockerImage.baseImageName`, `dockerImage.baseImageSource`, `dockerImage.baseImage`, or `dockerImage.imageName` in `build.gradle.kts` when needed. Precedence is `baseImageSource > baseImage > baseImageName`.
+- Relative `tar://` base image paths in this repo are resolved from the repository root so one shared catalog entry can be reused by every module.
+- Docker image tag must come from root `version` in `gradle.properties`, not a hardcoded module tag.
+- Docker convention examples:
+```properties
+# root gradle.properties
+docker.base-image.java=registry://eclipse-temurin:25-jre
+docker.base-image.spring-boot=registry://eclipse-temurin:25-jre
+docker.base-image.java-local-tar=tar://base-image.tar
+docker.base-image.java-local-daemon=docker://java-base:dev
+```
+```kotlin
+// preferred: shared catalog entry + explicit target image name
+dockerImage {
+    baseImageName.set("spring-boot")
+    imageName.set("docker.io/cn/tripcrm/webapp")
+}
+```
+```kotlin
+// one-off private registry base image
+dockerImage {
+    baseImageSource.set("registry://registry.company.example/runtime/java:25")
+    imageName.set("docker.io/cn/tripcrm/app")
+}
+```
+```kotlin
+// one-off local tar base image
+dockerImage {
+    baseImageSource.set("tar://base-image.tar")
+    imageName.set("docker.io/cn/tripcrm/app")
+}
+```
+```kotlin
+// one-off local Docker daemon base image
+dockerImage {
+    baseImageSource.set("docker://java-base:dev")
+    imageName.set("docker.io/cn/tripcrm/app")
+}
+```
+```kotlin
+// legacy compatibility only; prefer baseImageSource or baseImageName
+dockerImage {
+    baseImage.set("eclipse-temurin:25-jre-alpine")
+}
+```
+- Docker convention anti-patterns: do not hardcode shared base images in module scripts; do not write `imageName.set("docker.io/cn/tripcrm/app:0.1.1-SNAPSHOT")`; do not use module-local relative `tar://` assumptions.
+
 ## Application module
 
 The default application module is:
@@ -288,3 +422,12 @@ dependencies {
 ./gradlew dependencies --write-locks
 ./gradlew --write-verification-metadata sha256 help
 ```
+
+## Gradle Tips
+stop daemon: `./gradlew --stop`
+Regenerate the metadata for the dependencies your build actually resolves: `./gradlew --write-verification-metadata sha256 clean check`
+
+Generate source metadata: `.\gradlew -I resolve-sources.init.gradle.kts --write-verification-metadata sha256 help`
+
+
+Generate gradle src metadata: `.\gradlew -I resolve-gradle-distribution.init.gradle.kts --write-verification-metadata sha256 help`

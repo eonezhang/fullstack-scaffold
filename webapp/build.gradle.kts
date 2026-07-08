@@ -9,6 +9,11 @@ springBoot {
     mainClass.set("com.example.webapp.WebappApplication")
 }
 
+dockerImage {
+    baseImageSource.set("tar://base-image.tar")
+    imageName.set("docker.io/cn/tripcrm/webapp")
+}
+
 flywayApplication {
     dbName.set("webapp")
     migrationDirectory.set(layout.projectDirectory.dir("src/main/resources/db/migration"))

@@ -1,3 +1,4 @@
+import com.example.buildlogic.DockerConventionExtension
 import org.gradle.api.tasks.bundling.Jar
 import org.gradle.api.tasks.testing.Test
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
@@ -7,7 +8,9 @@ plugins {
     id("java-common-conventions")
     id("java-testing-conventions")
     id("java-quality-conventions")
+    id("docker-conventions")
     id("org.springframework.boot")
+    id("io.spring.dependency-management")
 }
 
 /*
@@ -32,10 +35,12 @@ plugins {
  * every Java application module to become a Spring Boot application.
  */
 
+extensions.configure<DockerConventionExtension>("dockerImage") {
+    baseImageName.convention("spring-boot")
+}
+
 tasks.named<BootJar>("bootJar") {
     archiveClassifier.set("")
-
-    
 }
 
 /*

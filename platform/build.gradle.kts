@@ -9,6 +9,8 @@ javaPlatform {
 }
 
 dependencies {
+    api(platform(libs.spring.boot.dependencies))
+
     constraints {
         api(libs.junit.jupiter)
         api(libs.junit.jupiter.api)

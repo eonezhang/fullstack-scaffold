@@ -30,6 +30,8 @@ dependencies {
     implementation(pluginMarker(libs.plugins.spotless))
     implementation(pluginMarker(libs.plugins.dependency.check))
     implementation(pluginMarker(libs.plugins.dependency.updates))
+    implementation(pluginMarker(libs.plugins.jib))
     implementation(pluginMarker(libs.plugins.spring.boot))
+    implementation(pluginMarker(libs.plugins.spring.dependency.management))
     implementation(libs.flyway.core)
 }

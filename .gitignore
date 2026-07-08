@@ -61,3 +61,10 @@ reports/
 # Java runtime artifacts
 hs_err_pid*
 replay_pid*
+
+*Copy/
+quality-foundation/
+starter-configuration/
+testing-foundation/
+build/
+*.tar

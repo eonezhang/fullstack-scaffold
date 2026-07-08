@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.flyway) apply false
+    id("versioning-conventions")
     id("java-ci-conventions")
 }
 
@@ -13,8 +14,8 @@ plugins {
  * Dependency and plugin versions belong in gradle/libs.versions.toml.
  */
 
-group = "com.example.scaffold"
-version = "0.1.0-SNAPSHOT"
+group = providers.gradleProperty("group").get()
+version = providers.gradleProperty("version").get()
 
 tasks.register("validateScaffold") {
     group = "verification"

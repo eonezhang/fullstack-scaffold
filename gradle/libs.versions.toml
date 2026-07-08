@@ -1,5 +1,5 @@
 [versions]
-junitJupiter = "6.1.0"
+junitJupiter = "6.0.3"
 assertj = "3.27.7"
 mockito = "5.23.0"
 checkstyle = "13.7.0"
@@ -8,11 +8,13 @@ spotbugsPlugin = "6.5.8"
 spotlessPlugin = "8.8.0"
 dependencyCheckPlugin = "12.2.2"
 dependencyUpdatesPlugin = "0.54.0"
+jibPlugin = "3.5.3"
 jacoco = "0.8.15"
 archunit = "1.4.2"
 slf4j = "2.0.18"
 logback = "1.5.37"
 springBoot = "4.1.0"
+springDependencyManagement = "1.1.7"
 testcontainers = "2.0.5"
 postgresql = "42.7.12"
 guava = "33.5.0-jre"
@@ -20,7 +22,6 @@ flyway = "11.13.2"
 jackson = "2.22.0"
 jakartaPersistence = "3.2.0"
 hibernate = "7.4.1.Final"
-springFramework = "7.0.8"
 
 [libraries]
 guava = { module = "com.google.guava:guava", version.ref = "guava" }
@@ -63,17 +64,21 @@ testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgr
 postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
 flyway-core = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
 flyway-database-postgresql = { module = "org.flywaydb:flyway-database-postgresql", version.ref = "flyway" }
-spring-context = { module = "org.springframework:spring-context", version.ref = "springFramework" }
-spring-web = { module = "org.springframework:spring-web", version.ref = "springFramework" }
-spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web", version.ref = "springBoot" }
-spring-boot-starter-validation = { module = "org.springframework.boot:spring-boot-starter-validation", version.ref = "springBoot" }
-spring-boot-starter-data-jpa = { module = "org.springframework.boot:spring-boot-starter-data-jpa", version.ref = "springBoot" }
-spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test", version.ref = "springBoot" }
+spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "springBoot" }
+spring-context = { module = "org.springframework:spring-context" }
+spring-web = { module = "org.springframework:spring-web" }
+spring-boot-starter-aspectj = { module = "org.springframework.boot:spring-boot-starter-aspectj" }
+spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web" }
+spring-boot-starter-validation = { module = "org.springframework.boot:spring-boot-starter-validation" }
+spring-boot-starter-data-jpa = { module = "org.springframework.boot:spring-boot-starter-data-jpa" }
+spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
 
 [plugins]
 spotbugs = { id = "com.github.spotbugs", version.ref = "spotbugsPlugin" }
 spotless = { id = "com.diffplug.spotless", version.ref = "spotlessPlugin" }
 dependency-check = { id = "org.owasp.dependencycheck", version.ref = "dependencyCheckPlugin" }
 dependency-updates = { id = "com.github.ben-manes.versions", version.ref = "dependencyUpdatesPlugin" }
+jib = { id = "com.google.cloud.tools.jib", version.ref = "jibPlugin" }
 spring-boot = { id = "org.springframework.boot", version.ref = "springBoot" }
+spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "springDependencyManagement" }
 flyway = { id = "org.flywaydb.flyway", version.ref = "flyway" }

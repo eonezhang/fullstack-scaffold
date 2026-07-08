@@ -1,0 +1,370 @@
+{
+  "groups": [
+    {
+      "name": "tripcrm.messaging",
+      "type": "cn.tripcrm.messaging.autoconfigure.TripCrmMessagingProperties",
+      "sourceType": "cn.tripcrm.messaging.autoconfigure.TripCrmMessagingProperties"
+    },
+    {
+      "name": "tripcrm.messaging.outbox",
+      "type": "cn.tripcrm.messaging.autoconfigure.TripCrmMessagingProperties$Outbox",
+      "sourceType": "cn.tripcrm.messaging.autoconfigure.TripCrmMessagingProperties"
+    },
+    {
+      "name": "tripcrm.messaging.inbox",
+      "type": "cn.tripcrm.messaging.autoconfigure.TripCrmMessagingProperties$Inbox",
+      "sourceType": "cn.tripcrm.messaging.autoconfigure.TripCrmMessagingProperties"
+    },
+    {
+      "name": "tripcrm.messaging.routing",
+      "type": "cn.tripcrm.messaging.autoconfigure.TripCrmMessagingProperties$Routing",
+      "sourceType": "cn.tripcrm.messaging.autoconfigure.TripCrmMessagingProperties"
+    },
+    {
+      "name": "tripcrm.messaging.dead-letter",
+      "type": "cn.tripcrm.messaging.autoconfigure.TripCrmMessagingProperties$DeadLetter",
+      "sourceType": "cn.tripcrm.messaging.autoconfigure.TripCrmMessagingProperties"
+    },
+    {
+      "name": "tripcrm.resilience",
+      "type": "cn.tripcrm.resilience.TripCrmResilienceProperties",
+      "sourceType": "cn.tripcrm.resilience.TripCrmResilienceProperties"
+    },
+    {
+      "name": "tripcrm.http-client",
+      "type": "cn.tripcrm.http.TripCrmHttpClientProperties",
+      "sourceType": "cn.tripcrm.http.TripCrmHttpClientProperties"
+    },
+    {
+      "name": "tripcrm.http-client.client",
+      "type": "cn.tripcrm.http.TripCrmHttpClientProperties$Client",
+      "sourceType": "cn.tripcrm.http.TripCrmHttpClientProperties",
+      "sourceMethod": "getClient()"
+    },
+    {
+      "name": "tripcrm.http-client.headers",
+      "type": "cn.tripcrm.http.TripCrmHttpClientProperties$Headers",
+      "sourceType": "cn.tripcrm.http.TripCrmHttpClientProperties",
+      "sourceMethod": "getHeaders()"
+    },
+    {
+      "name": "tripcrm.http-client.logging",
+      "type": "cn.tripcrm.http.TripCrmHttpClientProperties$Logging",
+      "sourceType": "cn.tripcrm.http.TripCrmHttpClientProperties",
+      "sourceMethod": "getLogging()"
+    },
+    {
+      "name": "tripcrm.http-client.retry",
+      "type": "cn.tripcrm.http.TripCrmHttpClientProperties$Retry",
+      "sourceType": "cn.tripcrm.http.TripCrmHttpClientProperties",
+      "sourceMethod": "getRetry()"
+    },
+    {
+      "name": "tripcrm.http-client.metrics",
+      "type": "cn.tripcrm.http.TripCrmHttpClientProperties$Metrics",
+      "sourceType": "cn.tripcrm.http.TripCrmHttpClientProperties",
+      "sourceMethod": "getMetrics()"
+    },
+    {
+      "name": "tripcrm.http-client.oauth2",
+      "type": "cn.tripcrm.http.TripCrmHttpClientProperties$OAuth2",
+      "sourceType": "cn.tripcrm.http.TripCrmHttpClientProperties",
+      "sourceMethod": "getOauth2()"
+    },
+    {
+      "name": "tripcrm.web",
+      "type": "cn.tripcrm.web.TripcrmWebProperties",
+      "sourceType": "cn.tripcrm.web.TripcrmWebProperties"
+    },
+    {
+      "name": "tripcrm.security",
+      "type": "cn.tripcrm.security.TripCrmSecurityProperties",
+      "sourceType": "cn.tripcrm.security.TripCrmSecurityProperties"
+    },
+    {
+      "name": "tripcrm.security.web",
+      "type": "cn.tripcrm.security.TripCrmSecurityProperties$Web",
+      "sourceType": "cn.tripcrm.security.TripCrmSecurityProperties"
+    },
+    {
+      "name": "tripcrm.security.jwt",
+      "type": "cn.tripcrm.security.TripCrmSecurityProperties$Jwt",
+      "sourceType": "cn.tripcrm.security.TripCrmSecurityProperties"
+    },
+    {
+      "name": "tripcrm.security.headers",
+      "type": "cn.tripcrm.security.TripCrmSecurityProperties$Headers",
+      "sourceType": "cn.tripcrm.security.TripCrmSecurityProperties"
+    },
+    {
+      "name": "tripcrm.security.cors",
+      "type": "cn.tripcrm.security.TripCrmSecurityProperties$Cors",
+      "sourceType": "cn.tripcrm.security.TripCrmSecurityProperties"
+    },
+    {
+      "name": "tripcrm.security.csrf",
+      "type": "cn.tripcrm.security.TripCrmSecurityProperties$Csrf",
+      "sourceType": "cn.tripcrm.security.TripCrmSecurityProperties"
+    }
+  ],
+  "properties": [
+     {
+      "name": "tripcrm.messaging.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Whether TripCRM messaging auto-configuration is enabled."
+    },
+    {
+      "name": "tripcrm.messaging.outbox.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Whether outbox services are enabled."
+    },
+    {
+      "name": "tripcrm.messaging.outbox.batch-size",
+      "type": "java.lang.Integer",
+      "defaultValue": 100,
+      "description": "Maximum number of outbox messages fetched by one processor run."
+    },
+    {
+      "name": "tripcrm.messaging.outbox.max-attempts",
+      "type": "java.lang.Integer",
+      "defaultValue": 5,
+      "description": "Maximum publish attempts before moving a message to dead letter."
+    },
+    {
+      "name": "tripcrm.messaging.inbox.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Whether inbox idempotency services are enabled."
+    },
+    {
+      "name": "tripcrm.messaging.routing.default-destination",
+      "type": "java.lang.String",
+      "defaultValue": "domain-events",
+      "description": "Default transport destination for outbound messages."
+    },
+    {
+      "name": "tripcrm.messaging.routing.prefix",
+      "type": "java.lang.String",
+      "description": "Optional destination prefix."
+    },
+    {
+      "name": "tripcrm.messaging.dead-letter.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Whether dead-letter handling is enabled."
+    },
+    {
+      "name": "tripcrm.messaging.dead-letter.destination",
+      "type": "java.lang.String",
+      "defaultValue": "dead-letter",
+      "description": "Default dead-letter destination."
+    },
+    {
+      "name": "tripcrm.resilience.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Whether TripCRM resilience auto-configuration is enabled."
+    },
+    {
+      "name": "tripcrm.resilience.default-policy",
+      "type": "java.lang.String",
+      "defaultValue": "default",
+      "description": "Default policy name used by ResilienceExecutor."
+    },
+    {
+      "name": "tripcrm.resilience.executor-threads",
+      "type": "java.lang.Integer",
+      "defaultValue": 8,
+      "description": "Thread pool size used by blocking timeout execution."
+    },
+    {"name": "tripcrm.http-client.enabled", "type": "java.lang.Boolean", "defaultValue": true, "description": "Whether TripCRM HTTP client auto-configuration is enabled."},
+    {"name": "tripcrm.http-client.client.connect-timeout", "type": "java.time.Duration", "defaultValue": "3s", "description": "Default outbound connection timeout."},
+    {"name": "tripcrm.http-client.client.read-timeout", "type": "java.time.Duration", "defaultValue": "10s", "description": "Default outbound read timeout."},
+    {"name": "tripcrm.http-client.client.follow-redirects", "type": "java.lang.Boolean", "defaultValue": false, "description": "Whether outbound clients follow redirects."},
+    {"name": "tripcrm.http-client.client.user-agent", "type": "java.lang.String", "defaultValue": "TripCRM-HttpClient", "description": "Default outbound User-Agent header."},
+    {"name": "tripcrm.http-client.headers.enabled", "type": "java.lang.Boolean", "defaultValue": true, "description": "Whether context propagation headers are enabled."},
+    {"name": "tripcrm.http-client.headers.request-id-header", "type": "java.lang.String", "defaultValue": "X-Request-Id", "description": "Request ID header name."},
+    {"name": "tripcrm.http-client.headers.correlation-id-header", "type": "java.lang.String", "defaultValue": "X-Correlation-Id", "description": "Correlation ID header name."},
+    {"name": "tripcrm.http-client.logging.enabled", "type": "java.lang.Boolean", "defaultValue": true, "description": "Whether safe outbound request logging is enabled."},
+    {"name": "tripcrm.http-client.logging.include-query-string", "type": "java.lang.Boolean", "defaultValue": false, "description": "Whether query strings are logged."},
+    {"name": "tripcrm.http-client.logging.include-headers", "type": "java.lang.Boolean", "defaultValue": false, "description": "Whether outbound headers are logged."},
+    {"name": "tripcrm.http-client.logging.include-body", "type": "java.lang.Boolean", "defaultValue": false, "description": "Whether outbound request bodies are logged."},
+    {"name": "tripcrm.http-client.logging.max-body-length", "type": "java.lang.Integer", "defaultValue": 4096, "description": "Maximum logged request body length."},
+    {"name": "tripcrm.http-client.logging.slow-request-threshold", "type": "java.time.Duration", "defaultValue": "2s", "description": "Threshold for slow outbound request logging."},
+    {"name": "tripcrm.http-client.retry.enabled", "type": "java.lang.Boolean", "defaultValue": false, "description": "Whether the retry interceptor is enabled."},
+    {"name": "tripcrm.http-client.retry.max-attempts", "type": "java.lang.Integer", "defaultValue": 3, "description": "Maximum retry attempts including the original attempt."},
+    {"name": "tripcrm.http-client.retry.initial-backoff", "type": "java.time.Duration", "defaultValue": "100ms", "description": "Initial retry backoff."},
+    {"name": "tripcrm.http-client.retry.max-backoff", "type": "java.time.Duration", "defaultValue": "2s", "description": "Maximum retry backoff."},
+    {"name": "tripcrm.http-client.metrics.enabled", "type": "java.lang.Boolean", "defaultValue": true, "description": "Whether Micrometer metrics integration is enabled when MeterRegistry is available."},
+    {"name": "tripcrm.http-client.oauth2.enabled", "type": "java.lang.Boolean", "defaultValue": false, "description": "Whether OAuth2 Bearer token attachment is enabled."},
+    {"name": "tripcrm.http-client.oauth2.client-registration-id", "type": "java.lang.String", "description": "Default OAuth2 client registration id for outbound requests."},
+    {
+      "name": "tripcrm.security.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Enables TripCRM security helper beans and auto-configuration."
+    },
+    {
+      "name": "tripcrm.security.web.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "Creates a starter-owned SecurityFilterChain when no application SecurityFilterChain exists. Disabled by default for safe adoption."
+    },
+    {
+      "name": "tripcrm.security.web.authentication-mode",
+      "type": "cn.tripcrm.security.TripCrmSecurityProperties$AuthenticationMode",
+      "defaultValue": "JWT_RESOURCE_SERVER",
+      "description": "Authentication mode used by the starter-owned SecurityFilterChain."
+    },
+    {
+      "name": "tripcrm.security.jwt.principal-claim",
+      "type": "java.lang.String",
+      "defaultValue": "sub",
+      "description": "JWT claim used as the authenticated principal name."
+    },
+    {
+      "name": "tripcrm.security.jwt.authority-claims",
+      "type": "java.util.List<java.lang.String>",
+      "defaultValue": ["scope", "scp", "roles", "authorities"],
+      "description": "JWT claims used to extract granted authorities."
+    },
+    {
+      "name": "tripcrm.security.headers.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Enables the servlet response security header filter."
+    },
+    {
+      "name": "tripcrm.security.cors.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "Enables CORS support for the starter-owned SecurityFilterChain."
+    },
+    {
+      "name": "tripcrm.security.csrf.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "Enables CSRF protection for stateful browser applications."
+    },
+    {
+      "name": "tripcrm.persistence.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Whether TripCRM persistence auto-configuration is enabled.",
+      "defaultValue": true
+    },
+    {
+      "name": "tripcrm.persistence.auditing.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Whether Spring Data JPA auditing support is enabled by this starter.",
+      "defaultValue": true
+    },
+    {
+      "name": "tripcrm.persistence.auditing.default-auditor",
+      "type": "java.lang.String",
+      "description": "Auditor value used when no application-specific auditor provider is present.",
+      "defaultValue": "system"
+    },
+    {
+      "name": "tripcrm.persistence.transaction.default-timeout-seconds",
+      "type": "java.lang.Integer",
+      "description": "Default transaction timeout used by TransactionRunner when no method-level timeout is specified.",
+      "defaultValue": 30
+    },
+    {
+      "name": "tripcrm.persistence.bulk.batch-size",
+      "type": "java.lang.Integer",
+      "description": "Default batch size for JpaBulkOperations.",
+      "defaultValue": 500
+    },
+    {
+      "name": "tripcrm.persistence.postgres.classify-sql-state",
+      "type": "java.lang.Boolean",
+      "description": "Whether PostgreSQL SQLSTATE classification helpers are enabled.",
+      "defaultValue": true
+    },
+    {
+      "name": "tripcrm.web.api-envelope.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Whether controller responses should be wrapped in the TripCRM API envelope."
+    },
+    {
+      "name": "tripcrm.web.api-envelope.success-code",
+      "type": "java.lang.String",
+      "defaultValue": "OK",
+      "description": "Machine-readable code used for successful API envelope responses."
+    },
+    {
+      "name": "tripcrm.web.api-envelope.success-message",
+      "type": "java.lang.String",
+      "defaultValue": "success",
+      "description": "Human-readable message used for successful API envelope responses."
+    },
+    {
+      "name": "tripcrm.web.api-envelope.wrap-string-response",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "Whether String controller responses should be wrapped by serializing the envelope as JSON text. Disabled by default to avoid StringHttpMessageConverter surprises."
+    },
+    {
+      "name": "tripcrm.web.errors.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Whether global web exception handling should be registered."
+    },
+    {
+      "name": "tripcrm.web.errors.include-exception",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "Whether exception class names should be exposed in problem details."
+    },
+    {
+      "name": "tripcrm.web.errors.include-stack-trace",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "Whether stack traces should be exposed in problem details. Never enable in production."
+    },
+    {
+      "name": "tripcrm.web.errors.type-prefix",
+      "type": "java.lang.String",
+      "defaultValue": "https://errors.tripcrm.cn/problems/",
+      "description": "URI prefix for RFC 9457 problem type values."
+    },
+    {
+      "name": "tripcrm.web.correlation.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Whether request correlation ID handling is enabled."
+    },
+    {
+      "name": "tripcrm.web.correlation.request-id-header",
+      "type": "java.lang.String",
+      "defaultValue": "X-Request-Id",
+      "description": "HTTP header used to read incoming request IDs."
+    },
+    {
+      "name": "tripcrm.web.security-headers.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Whether baseline HTTP security headers are added by the starter."
+    },
+    {
+      "name": "tripcrm.web.cors.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "Whether CORS mappings should be registered by this starter."
+    }
+  ],
+  "hints": [
+    {
+      "name": "tripcrm.security.web.authentication-mode",
+      "values": [
+        { "value": "JWT_RESOURCE_SERVER" },
+        { "value": "SESSION" },
+        { "value": "NONE" }
+      ]
+    }
+  ]
+}

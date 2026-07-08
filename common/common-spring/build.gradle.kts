@@ -12,6 +12,7 @@ dependencies {
 
     api(project(":common:common-core"))
     api(libs.spring.web)
+    api(libs.spring.boot.starter.aspectj)
 
     implementation(libs.spring.context)
 }

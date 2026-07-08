@@ -1,5 +1,8 @@
+import com.example.buildlogic.DockerConventionExtension
+
 plugins {
     id("java-common-conventions")
+    id("docker-conventions")
     application
 }
 
@@ -15,3 +18,7 @@ plugins {
  * This convention intentionally does not hardcode a main class because the
  * scaffold may be used for different application modules.
  */
+
+extensions.configure<DockerConventionExtension>("dockerImage") {
+    baseImageName.convention("java")
+}
