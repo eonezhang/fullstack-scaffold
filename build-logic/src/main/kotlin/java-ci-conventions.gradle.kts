@@ -1,6 +1,7 @@
 import org.gradle.api.Project
 import org.gradle.api.Task
 import org.gradle.api.artifacts.VersionCatalogsExtension
+import org.gradle.api.tasks.Delete
 import org.gradle.api.tasks.SourceSet
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.TaskProvider
@@ -103,6 +104,19 @@ subprojects {
 ciSecurity.configure {
     dependsOn(dependencyVulnerabilityScan)
     dependsOn(dependencyUpdateReport)
+}
+
+val cleanBinFolders =
+    tasks.register<Delete>("cleanBinFolders") {
+        group = "build"
+        description =
+            "Deletes stray IDE 'bin' output folders (e.g. from the VS Code Java language server) across all modules."
+        delete(allprojects.map { it.layout.projectDirectory.dir("bin") })
+        delete(rootProject.layout.projectDirectory.dir("build-logic/bin"))
+    }
+
+tasks.named("clean") {
+    dependsOn(cleanBinFolders)
 }
 
 tasks.register("ciCheck") {

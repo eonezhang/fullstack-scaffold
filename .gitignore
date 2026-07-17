@@ -70,3 +70,6 @@ build/
 !build-logic/src/main/kotlin/cn/tripcrm/build/
 !build-logic/src/main/kotlin/cn/tripcrm/build/**
 *.tar
+
+.kotlin/sessions
+build-logic/bin
