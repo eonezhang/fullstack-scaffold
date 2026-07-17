@@ -1,9 +1,9 @@
 package com.example.webapp;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class WebappApplicationTest {
   @Test

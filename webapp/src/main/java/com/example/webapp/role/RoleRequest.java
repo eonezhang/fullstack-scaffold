@@ -1,8 +1,9 @@
 package com.example.webapp.role;
 
+import java.util.Set;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import java.util.Set;
 
 public record RoleRequest(
     @NotBlank @Size(max = 100) String name,

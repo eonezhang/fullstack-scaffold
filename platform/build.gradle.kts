@@ -33,5 +33,10 @@ dependencies {
         api(libs.testcontainers.junit.jupiter)
         api(libs.testcontainers.postgresql)
         api(libs.postgresql)
+        api(libs.flyway.core)
+        api(libs.flyway.database.postgresql)
+        api(libs.mapstruct)
+        api(libs.mapstruct.processor)
+        api(libs.springdoc.openapi)
     }
 }

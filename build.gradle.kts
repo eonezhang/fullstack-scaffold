@@ -1,7 +1,22 @@
+import cn.tripcrm.build.buildlogic.validation.ValidateScaffoldTask
+
 plugins {
     alias(libs.plugins.flyway) apply false
     id("versioning-conventions")
     id("java-ci-conventions")
+    // id("git-hooks-conventions")
+}
+
+val dependencyReportProjects =
+    listOf(
+        ":app",
+        ":webapp",
+        ":common:common-core",
+        ":common:common-spring",
+    )
+
+tasks.named("dependencies") {
+    dependsOn(dependencyReportProjects.map { "$it:dependencies" })
 }
 
 /*
@@ -17,28 +32,8 @@ plugins {
 group = providers.gradleProperty("group").get()
 version = providers.gradleProperty("version").get()
 
-tasks.register("validateScaffold") {
+tasks.register<ValidateScaffoldTask>("validateScaffold") {
     group = "verification"
     description = "Runs scaffold-level validation checks that do not require module implementation yet."
-    notCompatibleWithConfigurationCache("Performs direct root-directory validation during task execution.")
-
-    doLast {
-        val forbiddenGradleFiles = fileTree(rootDir) {
-            include("**/build.gradle")
-            include("**/settings.gradle")
-            exclude("**/build/**")
-            exclude("**/.gradle/**")
-        }.files
-
-        check(forbiddenGradleFiles.isEmpty()) {
-            "Groovy Gradle files are not allowed: ${
-                forbiddenGradleFiles.joinToString { it.relativeTo(rootDir).path }
-            }"
-        }
-
-        val buildSrcDir = rootDir.resolve("buildSrc")
-        check(!buildSrcDir.exists()) {
-            "buildSrc is not allowed. Use build-logic included build instead."
-        }
-    }
+    rootDirectory.set(layout.projectDirectory)
 }

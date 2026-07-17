@@ -3,9 +3,9 @@ pluginManagement {
         gradlePluginPortal()
         mavenCentral()
         google()
-        maven { url = uri("https://maven.aliyun.com/repository/google") }
-        maven { url = uri("https://maven.aliyun.com/repository/public/") }
         maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
+        maven { url = uri("https://maven.aliyun.com/repository/public/") }
+        maven { url = uri("https://maven.aliyun.com/repository/google") }
     }
 }
 
@@ -13,10 +13,9 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
 
     repositories {
+        maven { url = uri("https://maven.aliyun.com/repository/public") }
         gradlePluginPortal()
         mavenCentral()
-        maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
-        maven { url = uri("https://maven.aliyun.com/repository/public") }
         // 华为云镜像（备用）
         maven { url = uri("https://repo.huaweicloud.com/repository/maven/") }
 

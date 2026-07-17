@@ -1,16 +1,20 @@
 package com.example.webapp.role;
 
-import cn.tripcrm.common.exception.ConflictException;
-import cn.tripcrm.common.exception.ResourceNotFoundException;
-import com.example.webapp.permission.Permission;
-import com.example.webapp.permission.PermissionResponse;
-import com.example.webapp.permission.PermissionService;
-import jakarta.transaction.Transactional;
 import java.util.LinkedHashSet;
 import java.util.Set;
+
+import jakarta.transaction.Transactional;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
+import com.example.webapp.permission.Permission;
+import com.example.webapp.permission.PermissionResponse;
+import com.example.webapp.permission.PermissionService;
+
+import cn.tripcrm.common.exception.ConflictException;
+import cn.tripcrm.common.exception.ResourceNotFoundException;
 
 @Service
 @Transactional

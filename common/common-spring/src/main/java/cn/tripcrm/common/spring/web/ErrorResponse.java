@@ -1,3 +1,3 @@
 package cn.tripcrm.common.spring.web;
 
-public record ErrorResponse(String message) { }
+public record ErrorResponse(String message) {}

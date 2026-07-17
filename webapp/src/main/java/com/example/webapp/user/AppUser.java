@@ -1,8 +1,8 @@
 package com.example.webapp.user;
 
-import cn.tripcrm.common.jpa.AbstractJpaEntity;
-import cn.tripcrm.common.jpa.SnowflakeId;
-import com.example.webapp.role.Role;
+import java.util.LinkedHashSet;
+import java.util.Set;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -11,8 +11,11 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
-import java.util.LinkedHashSet;
-import java.util.Set;
+
+import com.example.webapp.role.Role;
+
+import cn.tripcrm.common.jpa.AbstractJpaEntity;
+import cn.tripcrm.common.jpa.SnowflakeId;
 
 @Entity
 @Table(name = "app_user")

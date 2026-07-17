@@ -1,11 +1,12 @@
 package cn.tripcrm.common.json;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 import java.time.Instant;
 import java.util.List;
+
 import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class JsonUtilsTest {
   @Test
@@ -38,7 +39,7 @@ class JsonUtilsTest {
         .hasMessage("Failed to deserialize JSON.");
   }
 
-  private record LabelPayload(String label) { }
+  private record LabelPayload(String label) {}
 
-  private record SamplePayload(String name, Instant createdAt) { }
+  private record SamplePayload(String name, Instant createdAt) {}
 }

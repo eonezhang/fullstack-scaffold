@@ -3,9 +3,7 @@ import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
 
-plugins {
-    `maven-publish`
-}
+pluginManager.apply("maven-publish")
 
 val releaseRepositoryUrl = providers
     .gradleProperty("publishing.releaseRepositoryUrl")

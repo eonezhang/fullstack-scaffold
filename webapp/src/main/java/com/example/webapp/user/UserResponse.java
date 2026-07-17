@@ -1,7 +1,8 @@
 package com.example.webapp.user;
 
-import com.example.webapp.role.RoleResponse;
 import java.util.Set;
+
+import com.example.webapp.role.RoleResponse;
 
 public record UserResponse(Long id, String username, String email, Set<RoleResponse> roles) {
   public UserResponse {

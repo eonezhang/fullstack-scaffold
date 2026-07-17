@@ -1,8 +1,9 @@
 package cn.tripcrm.common.spring;
 
-import cn.tripcrm.common.spring.web.CommonRestExceptionHandler;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
+
+import cn.tripcrm.common.spring.web.CommonRestExceptionHandler;
 
 @Configuration(proxyBeanMethods = false)
 @Import(CommonRestExceptionHandler.class)

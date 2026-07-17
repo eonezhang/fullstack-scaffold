@@ -1,7 +1,5 @@
-plugins {
-    id("java-common-conventions")
-    `java-library`
-}
+pluginManager.apply("java-common-conventions")
+pluginManager.apply("java-library")
 
 /*
  * Library convention for reusable Java modules.

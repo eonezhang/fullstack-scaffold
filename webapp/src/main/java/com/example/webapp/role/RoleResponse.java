@@ -1,7 +1,8 @@
 package com.example.webapp.role;
 
-import com.example.webapp.permission.PermissionResponse;
 import java.util.Set;
+
+import com.example.webapp.permission.PermissionResponse;
 
 public record RoleResponse(
     Long id, String name, String description, Set<PermissionResponse> permissions) {

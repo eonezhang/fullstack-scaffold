@@ -1,10 +1,8 @@
-import com.example.buildlogic.DockerConventionExtension
+import cn.tripcrm.build.buildlogic.docker.DockerConventionExtension
 
-plugins {
-    id("java-common-conventions")
-    id("docker-conventions")
-    application
-}
+pluginManager.apply("java-common-conventions")
+pluginManager.apply("docker-conventions")
+pluginManager.apply("application")
 
 /*
  * Application convention for executable Java modules.

@@ -5,9 +5,7 @@ import org.gradle.api.tasks.testing.Test
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.language.base.plugins.LifecycleBasePlugin
 
-plugins {
-    id("java-common-conventions")
-}
+pluginManager.apply("java-common-conventions")
 
 val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
 

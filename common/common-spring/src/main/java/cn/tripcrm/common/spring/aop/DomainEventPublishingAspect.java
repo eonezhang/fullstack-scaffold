@@ -1,8 +1,7 @@
 package cn.tripcrm.common.spring.aop;
 
-import cn.tripcrm.common.events.DomainEventPublisher;
-import cn.tripcrm.common.events.Events;
 import java.util.List;
+
 import org.aspectj.lang.annotation.After;
 import org.aspectj.lang.annotation.AfterReturning;
 import org.aspectj.lang.annotation.Aspect;
@@ -10,6 +9,9 @@ import org.aspectj.lang.annotation.Before;
 import org.aspectj.lang.annotation.Pointcut;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
+
+import cn.tripcrm.common.events.DomainEventPublisher;
+import cn.tripcrm.common.events.Events;
 
 @Aspect
 @Component

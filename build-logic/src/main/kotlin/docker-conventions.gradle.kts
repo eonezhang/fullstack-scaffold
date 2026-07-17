@@ -1,9 +1,8 @@
-import com.example.buildlogic.DockerConventionExtension
+import cn.tripcrm.build.buildlogic.docker.DockerConventionExtension
+import com.google.cloud.tools.jib.gradle.JibExtension
 import org.gradle.api.GradleException
 
-plugins {
-    id("com.google.cloud.tools.jib")
-}
+pluginManager.apply("com.google.cloud.tools.jib")
 
 val supportedBaseImageSourceSchemes = setOf("registry", "docker", "tar")
 
@@ -140,7 +139,7 @@ val resolvedTargetImage =
         "$imageName:$imageTag"
     }
 
-jib {
+extensions.configure<JibExtension>("jib") {
     from {
         setImage(resolvedBaseImageSource)
     }
@@ -150,9 +149,9 @@ jib {
     }
 
     container {
-        user = dockerImage.user.get()
-        labels = dockerImage.labels.get()
-        jvmFlags = dockerImage.jvmFlags.get()
+        setUser(dockerImage.user.get())
+        labels.set(dockerImage.labels)
+        setJvmFlags(dockerImage.jvmFlags)
     }
 }
 

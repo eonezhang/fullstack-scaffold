@@ -1,6 +1,6 @@
 import org.gradle.api.Project
+import org.gradle.api.Task
 import org.gradle.api.artifacts.VersionCatalogsExtension
-import org.gradle.api.tasks.Exec
 import org.gradle.api.tasks.SourceSet
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.TaskProvider
@@ -9,14 +9,12 @@ import org.gradle.testing.jacoco.plugins.JacocoPluginExtension
 import org.gradle.testing.jacoco.tasks.JacocoReport
 import org.owasp.dependencycheck.gradle.extension.DependencyCheckExtension
 
-plugins {
-    base
-    jacoco
-
-    id("com.github.ben-manes.versions")
-}
+pluginManager.apply("base")
+pluginManager.apply("jacoco")
+pluginManager.apply("com.github.ben-manes.versions")
 
 val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
+val nvdApiKey = providers.gradleProperty("nvdApiKey")
 
 extensions.configure<JacocoPluginExtension> {
     toolVersion = libs.findVersion("jacoco").get().requiredVersion
@@ -40,29 +38,13 @@ val ciQuality = tasks.register("ciQuality") {
 
 val ciSecurity = tasks.register("ciSecurity") {
     group = "verification"
-    description = "Runs dependency verification, vulnerability scanning, and update reporting."
+    description = "Runs slower dependency security and update-reporting tasks."
 }
 
-val gradleWrapper =
-    if (System.getProperty("os.name").startsWith("Windows")) {
-        rootProject.file("gradlew.bat").absolutePath
-    } else {
-        rootProject.file("gradlew").absolutePath
-    }
-
-val dependencyUpdateReport = tasks.register<Exec>("dependencyUpdateReport") {
+val dependencyUpdateReport = tasks.register("dependencyUpdateReport") {
     group = "verification"
     description = "Generates the dependency update report using the Gradle Versions plugin."
-
-    workingDir(rootProject.projectDir)
-    commandLine(
-        gradleWrapper,
-        "--no-daemon",
-        "--no-parallel",
-        "--no-configuration-cache",
-        "--warning-mode=none",
-        "dependencyUpdates",
-    )
+    dependsOn(tasks.named("dependencyUpdates"))
 }
 
 tasks.named("dependencyUpdates") {
@@ -80,17 +62,20 @@ val jacocoAllModulesReport by tasks.registering(JacocoReport::class) {
     }
 }
 
-val dependencyCheckProjects = mutableSetOf<String>()
+val dependencyVulnerabilityScan = tasks.register("dependencyVulnerabilityScan") {
+    group = "verification"
+    description = "Runs dependency vulnerability scanning across Java modules."
+}
 
 subprojects {
     val javaProject = this
     pluginManager.withPlugin("java") {
         pluginManager.apply("org.owasp.dependencycheck")
-        dependencyCheckProjects.add(javaProject.path)
 
         extensions.configure<DependencyCheckExtension> {
             format = "ALL"
             failBuildOnCVSS = 7.0F
+            nvd.apiKey.set(nvdApiKey)
             scanConfigurations =
                 listOf(
                     "runtimeClasspath",
@@ -101,29 +86,18 @@ subprojects {
         }
 
         tasks.named("dependencyCheckAnalyze") {
-            notCompatibleWithConfigurationCache("OWASP Dependency Check analyze task is not configuration-cache compatible.")
+            notCompatibleWithConfigurationCache(
+                "OWASP Dependency Check analyze task is not configuration-cache compatible.",
+            )
         }
 
         configureJacocoAggregation(javaProject, jacocoAllModulesReport)
         wireCiTest(ciTest, javaProject)
         wireCiQuality(ciQuality, javaProject)
+        dependencyVulnerabilityScan.configure {
+            dependsOn(javaProject.tasks.named("dependencyCheckAnalyze"))
+        }
     }
-}
-
-val dependencyVulnerabilityScan = tasks.register<Exec>("dependencyVulnerabilityScan") {
-    group = "verification"
-    description = "Runs dependency vulnerability scanning across Java modules."
-    notCompatibleWithConfigurationCache("Runs nested Gradle builds for OWASP dependency analysis.")
-    workingDir(rootProject.projectDir)
-    commandLine(
-        buildList {
-            add(gradleWrapper)
-            add("--no-daemon")
-            add("--no-configuration-cache")
-            add("--warning-mode=none")
-            addAll(dependencyCheckProjects.sorted().map { "$it:dependencyCheckAnalyze" })
-        },
-    )
 }
 
 ciSecurity.configure {
@@ -133,10 +107,9 @@ ciSecurity.configure {
 
 tasks.register("ciCheck") {
     group = "verification"
-    description = "Runs aggregate multi-module CI verification."
+    description = "Runs the regular CI gate: tests, formatting, and static analysis."
     dependsOn(ciTest)
     dependsOn(ciQuality)
-    dependsOn(ciSecurity)
     tasks.findByName("validateScaffold")?.let { dependsOn(it) }
 }
 
@@ -144,12 +117,12 @@ tasks.named("check") {
     dependsOn("ciCheck")
 }
 
-fun Project.configureJacocoAggregation(
+fun configureJacocoAggregation(
     javaProject: Project,
     aggregateReport: TaskProvider<JacocoReport>,
 ) {
     aggregateReport.configure {
-        dependsOn(javaProject.tasks.named("jacocoAllTestReport"))
+        dependsOn(javaProject.tasks.matching { it.name == "jacocoAllTestReport" })
 
         val sourceSets = javaProject.extensions.getByType<SourceSetContainer>()
         val mainSourceSet = sourceSets.named(SourceSet.MAIN_SOURCE_SET_NAME)
@@ -166,16 +139,18 @@ fun Project.configureJacocoAggregation(
     }
 }
 
-fun Project.wireCiTest(ciTestTask: TaskProvider<Task>, javaProject: Project) {
-    ciTestTask.configure {
-        dependsOn(javaProject.tasks.named("test"))
+fun wireCiTest(ciTestTask: TaskProvider<Task>, javaProject: Project) {
+    val testTasks =
+        javaProject.tasks.withType<Test>().matching {
+            it.name in setOf("test", "integrationTest", "functionalTest")
+        }
 
-        javaProject.tasks.findByName("integrationTest")?.let { dependsOn(it) }
-        javaProject.tasks.findByName("functionalTest")?.let { dependsOn(it) }
+    ciTestTask.configure {
+        dependsOn(testTasks)
     }
 }
 
-fun Project.wireCiQuality(ciQualityTask: TaskProvider<Task>, javaProject: Project) {
+fun wireCiQuality(ciQualityTask: TaskProvider<Task>, javaProject: Project) {
     val qualityTaskNames =
         setOf(
             "spotlessCheck",
@@ -194,8 +169,6 @@ fun Project.wireCiQuality(ciQualityTask: TaskProvider<Task>, javaProject: Projec
         )
 
     ciQualityTask.configure {
-        for (taskName in qualityTaskNames) {
-            javaProject.tasks.findByName(taskName)?.let { dependsOn(it) }
-        }
+        dependsOn(javaProject.tasks.matching { it.name in qualityTaskNames })
     }
 }

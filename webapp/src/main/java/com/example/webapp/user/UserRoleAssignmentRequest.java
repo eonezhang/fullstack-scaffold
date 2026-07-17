@@ -1,7 +1,8 @@
 package com.example.webapp.user;
 
-import jakarta.validation.constraints.NotNull;
 import java.util.Set;
+
+import jakarta.validation.constraints.NotNull;
 
 public record UserRoleAssignmentRequest(@NotNull Set<Long> roleIds) {
   public UserRoleAssignmentRequest {

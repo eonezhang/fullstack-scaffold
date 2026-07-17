@@ -16,16 +16,12 @@ import org.gradle.testing.jacoco.plugins.JacocoTaskExtension
 import org.gradle.testing.jacoco.tasks.JacocoCoverageVerification
 import org.gradle.testing.jacoco.tasks.JacocoReport
 
-plugins {
-    id("java-common-conventions")
-
-    checkstyle
-    pmd
-    jacoco
-
-    id("com.github.spotbugs")
-    id("com.diffplug.spotless")
-}
+pluginManager.apply("java-common-conventions")
+pluginManager.apply("checkstyle")
+pluginManager.apply("pmd")
+pluginManager.apply("jacoco")
+pluginManager.apply("com.github.spotbugs")
+pluginManager.apply("com.diffplug.spotless")
 
 val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
 val sourceSets = extensions.getByType<SourceSetContainer>()
@@ -60,6 +56,9 @@ extensions.configure<SpotBugsExtension> {
 }
 
 extensions.configure<SpotlessExtension> {
+    // 强制全局换行符为 Unix 风格（防止 Windows/Mac 团队协作时的冲突）
+    lineEndings = com.diffplug.spotless.LineEnding.UNIX
+    
     java {
         target("src/**/*.java")
 
@@ -69,13 +68,47 @@ extensions.configure<SpotlessExtension> {
          * googleJavaFormat gives deterministic Java formatting without requiring
          * every module to define formatting rules independently.
          */
+        // 使用 4 空格缩进的 Google Style AOSP 模式
+        // googleJavaFormat().aosp().reflowLongStrings()
+        // googleJavaFormat().reflowLongStrings()
         googleJavaFormat()
 
+        // 3. 导入优化：排序并去除未使用的导入
+        importOrder(
+            "java",
+            "", // java 和 javax 之间的空行
+            "javax",
+            "",
+            "jakarta",
+            "",
+            "org",
+            "",
+            "com",
+            "",
+            "cn",
+            "",
+            "*",   // 代表所有其他未定义的包（例如本地项目的包）
+            "",    // 普通导入与静态导入之间的空行
+            "\\#", // 静态导入放在最后
+        )
+
+        /*
         replaceRegex(
             "space inside empty record body",
             """(\brecord\b[\s\S]*?\)) \{\}""",
             "$1 { }",
         )
+        replaceRegex(
+            "space inside empty type body",
+            """(?m)^(\s*(?:(?:public|protected|private|abstract|static|final|sealed|non-sealed)\s+)*(?:class|interface|enum|record)\s+[^{;\n]+) \{\}$""",
+            "$1 { }",
+        )
+        replaceRegex(
+            "space inside empty method or constructor body",
+            """(?m)^(\s*(?:(?:public|protected|private|static|final|abstract|synchronized|native|strictfp)\s+)*(?:[\w.<>\[\], ?]+\s+)?\w+\s*\([^;{}]*\)(?:\s+throws\s+[\w.,\s]+)?) \{\}$""",
+            "$1 { }",
+        )
+        */
 
         formatAnnotations()
         trimTrailingWhitespace()

@@ -1,19 +1,17 @@
-import com.example.buildlogic.FlywayCommandRunner
-import com.example.buildlogic.FlywayApplicationExtension
+import cn.tripcrm.build.buildlogic.flyway.FlywayApplicationExtension
+import cn.tripcrm.build.buildlogic.flyway.FlywayCommandRunner
 import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.tasks.JavaExec
 import org.gradle.api.tasks.SourceSet
 import org.gradle.api.tasks.SourceSetContainer
 
-plugins {
-    id("java-common-conventions")
-}
+pluginManager.apply("java-common-conventions")
 
 val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
 val sourceSets = extensions.getByType<SourceSetContainer>()
 val mainSourceSet = sourceSets.named(SourceSet.MAIN_SOURCE_SET_NAME).get()
 val flywayRunnerClasspath = files(FlywayCommandRunner::class.java.protectionDomain.codeSource.location)
-val flywayApplication = extensions.create("flywayApplication", FlywayApplicationExtension::class.java)
+val flywayApplication = extensions.create<FlywayApplicationExtension>("flywayApplication")
 
 flywayApplication.dbName.convention(name)
 flywayApplication.dbUrl.convention(
@@ -45,7 +43,7 @@ fun registerFlywayTask(
     group = "Flyway"
     description = taskDescription
     classpath = flywayRunnerClasspath + mainSourceSet.runtimeClasspath
-    mainClass.set("com.example.buildlogic.FlywayCommandRunner")
+    mainClass.set(FlywayCommandRunner::class.java.name)
     args(
         flywayCommand,
         flywayApplication.dbUrl.get(),

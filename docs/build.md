@@ -71,9 +71,23 @@ Convention plugins live in:
 build-logic/src/main/kotlin/
 ```
 
+Support types for extensions, tasks, and command runners live in package
+folders below:
+
+```text
+build-logic/src/main/kotlin/com/example/buildlogic/
+```
+
+Keep precompiled script plugins as the public Gradle plugin surface. Add
+packaged Kotlin support code only when a convention needs a custom task,
+extension, or helper that would make the script hard to maintain.
+
 Current convention plugins:
 
 ```text
+versioning-conventions.gradle.kts
+java-ci-conventions.gradle.kts
+git-hooks-conventions.gradle.kts
 java-common-conventions.gradle.kts
 java-application-conventions.gradle.kts
 java-library-conventions.gradle.kts
@@ -81,12 +95,17 @@ java-testing-conventions.gradle.kts
 java-quality-conventions.gradle.kts
 java-publishing-conventions.gradle.kts
 spring-boot-application-conventions.gradle.kts
+docker-conventions.gradle.kts
+flyway-application-conventions.gradle.kts
 ```
 
 ## Convention plugin responsibilities
 
 | Plugin | Responsibility |
 |---|---|
+| `versioning-conventions` | Version printing and controlled version bumps against `gradle.properties` |
+| `java-ci-conventions` | Root CI aggregation, dependency locking, JaCoCo aggregation, dependency reports |
+| `git-hooks-conventions` | Shared Git hook installation for root quality and test checks |
 | `java-common-conventions` | Java plugin, Java 25 toolchain, UTF-8 compilation, compiler warnings, reproducible archives |
 | `java-application-conventions` | Plain Java application behavior |
 | `java-library-conventions` | Java library behavior with `api` / `implementation` separation |
@@ -94,6 +113,8 @@ spring-boot-application-conventions.gradle.kts
 | `java-quality-conventions` | Checkstyle, PMD, SpotBugs, Spotless, JaCoCo |
 | `java-publishing-conventions` | Optional Maven publishing |
 | `spring-boot-application-conventions` | Optional Spring Boot application behavior |
+| `docker-conventions` | Jib image defaults and image build aliases |
+| `flyway-application-conventions` | Module-local Flyway tasks and migration defaults |
 
 ## Version catalog
 

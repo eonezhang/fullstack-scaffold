@@ -1,12 +1,14 @@
 package cn.tripcrm.common.jpa;
 
-import cn.tripcrm.common.id.SnowflakeIdGenerator;
 import java.util.EnumSet;
+
 import org.hibernate.engine.spi.SharedSessionContractImplementor;
 import org.hibernate.generator.AnnotationBasedGenerator;
 import org.hibernate.generator.BeforeExecutionGenerator;
 import org.hibernate.generator.EventType;
 import org.hibernate.generator.EventTypeSets;
+
+import cn.tripcrm.common.id.SnowflakeIdGenerator;
 
 public class SnowflakeIdValueGenerator
     implements BeforeExecutionGenerator, AnnotationBasedGenerator<SnowflakeId> {

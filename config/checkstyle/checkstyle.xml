@@ -27,6 +27,13 @@
         <module name="AvoidStarImport"/>
         <module name="UnusedImports"/>
         <module name="RedundantImport"/>
+        <module name="ImportOrder">
+            <property name="groups" value="java,javax,io,jakarta,org,com,cn"/>
+            <property name="separated" value="true"/>
+            <property name="option" value="bottom"/>
+            <property name="sortStaticImportsAlphabetically" value="true"/>
+            <property name="ordered" value="true"/>
+        </module>
 
         <!-- Naming -->
         <module name="PackageName">
@@ -45,7 +52,12 @@
         <module name="LeftCurly"/>
         <module name="RightCurly"/>
         <module name="WhitespaceAfter"/>
-        <module name="WhitespaceAround"/>
+        <module name="WhitespaceAround">
+            <property name="allowEmptyConstructors" value="true"/>
+            <property name="allowEmptyMethods" value="true"/>
+            <property name="allowEmptyTypes" value="true"/>
+        </module>
+
         <module name="NoWhitespaceBefore"/>
         <module name="NoWhitespaceAfter"/>
         <module name="ParenPad"/>

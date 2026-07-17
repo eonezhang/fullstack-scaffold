@@ -1,7 +1,8 @@
 package com.example.webapp.role;
 
-import jakarta.validation.constraints.NotNull;
 import java.util.Set;
+
+import jakarta.validation.constraints.NotNull;
 
 public record RoleAssignmentRequest(@NotNull Set<Long> permissionIds) {
   public RoleAssignmentRequest {

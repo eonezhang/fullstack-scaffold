@@ -1,11 +1,12 @@
 package com.example.webapp.permission;
 
-import cn.tripcrm.common.jpa.AbstractJpaEntity;
-import cn.tripcrm.common.jpa.SnowflakeId;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+
+import cn.tripcrm.common.jpa.AbstractJpaEntity;
+import cn.tripcrm.common.jpa.SnowflakeId;
 
 @Entity
 @Table(name = "app_permission")

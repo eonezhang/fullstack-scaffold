@@ -1,13 +1,14 @@
 package cn.tripcrm.common.spring.web;
 
-import cn.tripcrm.common.exception.BadRequestException;
-import cn.tripcrm.common.exception.ConflictException;
-import cn.tripcrm.common.exception.ResourceNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import cn.tripcrm.common.exception.BadRequestException;
+import cn.tripcrm.common.exception.ConflictException;
+import cn.tripcrm.common.exception.ResourceNotFoundException;
 
 @RestControllerAdvice
 public class CommonRestExceptionHandler {

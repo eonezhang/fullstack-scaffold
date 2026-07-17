@@ -1,17 +1,13 @@
-import com.example.buildlogic.DockerConventionExtension
+import cn.tripcrm.build.buildlogic.docker.DockerConventionExtension
 import org.gradle.api.tasks.bundling.Jar
-import org.gradle.api.tasks.testing.Test
-import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.springframework.boot.gradle.tasks.bundling.BootJar
 
-plugins {
-    id("java-common-conventions")
-    id("java-testing-conventions")
-    id("java-quality-conventions")
-    id("docker-conventions")
-    id("org.springframework.boot")
-    id("io.spring.dependency-management")
-}
+pluginManager.apply("java-common-conventions")
+pluginManager.apply("java-testing-conventions")
+pluginManager.apply("java-quality-conventions")
+pluginManager.apply("docker-conventions")
+pluginManager.apply("org.springframework.boot")
+pluginManager.apply("io.spring.dependency-management")
 
 /*
  * Spring Boot application convention.
@@ -49,27 +45,4 @@ tasks.named<BootJar>("bootJar") {
  */
 tasks.named<Jar>("jar") {
     enabled = false
-}
-
-/*
- * Test defaults are also configured by java-testing-conventions.
- * They are repeated here only as safe Spring Boot module defaults in case
- * future plugin composition changes.
- */
-tasks.withType<Test>().configureEach {
-    useJUnitPlatform()
-
-    reports {
-        html.required.set(true)
-        junitXml.required.set(true)
-    }
-
-    testLogging {
-        events("passed", "failed", "skipped")
-        exceptionFormat = TestExceptionFormat.FULL
-        showExceptions = true
-        showCauses = true
-        showStackTraces = true
-        showStandardStreams = false
-    }
 }

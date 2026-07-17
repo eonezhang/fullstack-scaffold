@@ -1,11 +1,9 @@
-import com.example.buildlogic.PrintVersionTask
-import com.example.buildlogic.UpdateVersionTask
-import com.example.buildlogic.UpdateVersionTask.VersionOperation
-import com.example.buildlogic.VersionFileSupport
+import cn.tripcrm.build.buildlogic.versioning.PrintVersionTask
+import cn.tripcrm.build.buildlogic.versioning.UpdateVersionTask
+import cn.tripcrm.build.buildlogic.versioning.UpdateVersionTask.VersionOperation
+import cn.tripcrm.build.buildlogic.versioning.VersionFileSupport
 
-plugins {
-    base
-}
+pluginManager.apply("base")
 
 val rootPropertiesFile = rootProject.file("gradle.properties")
 

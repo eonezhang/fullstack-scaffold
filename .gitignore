@@ -67,4 +67,6 @@ quality-foundation/
 starter-configuration/
 testing-foundation/
 build/
+!build-logic/src/main/kotlin/cn/tripcrm/build/
+!build-logic/src/main/kotlin/cn/tripcrm/build/**
 *.tar
