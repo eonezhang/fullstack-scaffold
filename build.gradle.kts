@@ -4,7 +4,7 @@ plugins {
     alias(libs.plugins.flyway) apply false
     id("versioning-conventions")
     id("java-ci-conventions")
-    // id("git-hooks-conventions")
+    id("git-hooks-conventions")
 }
 
 val dependencyReportProjects =

@@ -15,7 +15,7 @@ val resolvedHooksDirectory =
 extensions.configure<GitHooksExtension>("gitHooks") {
     setHooks(
         mapOf(
-            "pre-commit" to "spotlessApply checkstyleMain ciQuality; test",
+            "pre-commit" to "spotlessApply checkstyleMain ciQuality test",
             "pre-push" to "ciTest",
         ),
     )
