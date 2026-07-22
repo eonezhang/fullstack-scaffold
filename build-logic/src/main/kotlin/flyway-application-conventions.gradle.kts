@@ -10,7 +10,10 @@ pluginManager.apply("java-common-conventions")
 val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
 val sourceSets = extensions.getByType<SourceSetContainer>()
 val mainSourceSet = sourceSets.named(SourceSet.MAIN_SOURCE_SET_NAME).get()
-val flywayRunnerClasspath = files(FlywayCommandRunner::class.java.protectionDomain.codeSource.location)
+val flywayRunnerClasspath = files(
+    FlywayCommandRunner::class.java.protectionDomain.codeSource.location,
+    kotlin.jvm.internal.Intrinsics::class.java.protectionDomain.codeSource.location,
+)
 val flywayApplication = extensions.create<FlywayApplicationExtension>("flywayApplication")
 
 flywayApplication.dbName.convention(name)

@@ -3,15 +3,32 @@ services:
     image: postgres:16-alpine
     container_name: java-gradle-scaffold-postgres
     environment:
-      POSTGRES_DB: webapp
+      POSTGRES_DB: auth_server
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d webapp"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: java-gradle-scaffold-redis
+    command: ["redis-server", "--requirepass", "123456"]
+    environment:
+      REDIS_PASSWORD: 123456
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD-SHELL", 'redis-cli -a "$REDIS_PASSWORD" ping']
       interval: 10s
       timeout: 5s
       retries: 5

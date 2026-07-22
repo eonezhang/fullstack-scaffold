@@ -168,10 +168,16 @@ Useful focused tasks:
 ```bash
 ./gradlew spotlessApply       # Format Java and Gradle Kotlin DSL files
 ./gradlew spotlessCheck       # Verify formatting only
+./gradlew startupSmokeTest    # Boot auth-server, api-gateway, and cms-server smoke tests
 ./gradlew jacocoTestReport    # Generate module coverage reports
 ./gradlew jacocoAllModulesReport
 ./gradlew validateScaffold
 ```
+
+Use `./gradlew startupSmokeTest` after backend changes that could affect
+Spring Boot startup, dependency wiring, database migrations, security
+configuration, or shared infrastructure used by `apps/auth-server`,
+`apps/api-gateway`, and `apps/cms-server`.
 
 Reports are written below each module's `build/reports` and `build/test-results`
 directories.

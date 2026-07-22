@@ -15,4 +15,11 @@ dependencies {
     api(libs.spring.boot.starter.aspectj)
 
     implementation(libs.spring.context)
+
+    compileOnly(libs.spring.boot.webflux)
+    compileOnly(libs.spring.webflux)
+
+    testImplementation(libs.spring.boot.webflux)
+    testImplementation(libs.spring.test)
+    testImplementation(libs.spring.webflux)
 }

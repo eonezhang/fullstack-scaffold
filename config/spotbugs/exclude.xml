@@ -39,4 +39,30 @@
         <Bug pattern="EI_EXPOSE_REP2"/>
         <Class name="~com\.example\.webapp\..*Service"/>
     </Match>
+
+    <!-- Narrow Spring dependency-injection false positives for saga components. -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Class name="~cn\.tripcrm\.authserver\.infrastructure\.messaging\.(RedisMembershipCommandConsumer|RedisResultOutboxPublisher)"/>
+    </Match>
+
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Class name="~cn\.tripcrm\.cmsserver\.organization\.(application\.service\.(InvitationService|OrganizationService)|infrastructure\.messaging\.(RedisCommandOutboxPublisher|RedisMembershipResultConsumer)|ui\.controller\.(InvitationAcceptanceController|InvitationController|OrganizationController))"/>
+    </Match>
+
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Class name="cn.tripcrm.cmsserver.organization.infrastructure.messaging.StreamProducer"/>
+    </Match>
+
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Class name="cn.tripcrm.authserver.infrastructure.messaging.OrganizationApproveEventStreamConsumer"/>
+    </Match>
+
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Class name="cn.tripcrm.authserver.infrastructure.messaging.PendingMessageRecoveryJob"/>
+    </Match>
 </FindBugsFilter>

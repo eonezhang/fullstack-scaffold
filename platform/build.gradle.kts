@@ -10,6 +10,7 @@ javaPlatform {
 
 dependencies {
     api(platform(libs.spring.boot.dependencies))
+    api(platform(libs.spring.cloud.dependencies))
 
     constraints {
         api(libs.junit.jupiter)
@@ -22,7 +23,6 @@ dependencies {
         api(libs.mockito.junit.jupiter)
         api(libs.archunit.junit5)
         api(libs.jackson.databind)
-        api(libs.jackson.datatype.jsr310)
         api(libs.jakarta.persistence.api)
         api(libs.hibernate.core)
         api(libs.slf4j.api)
@@ -30,6 +30,13 @@ dependencies {
         api(libs.logback.core)
         api(libs.spring.context)
         api(libs.spring.web)
+        api(libs.spring.cloud.starter.gateway.server.webflux)
+        api(libs.spring.boot.starter.security)
+        api(libs.spring.boot.starter.oauth2.client)
+        api(libs.spring.boot.starter.oauth2.resource.server)
+        api(libs.spring.boot.starter.data.redis)
+        api(libs.spring.session.data.redis)
+        api(libs.spring.security.test)
         api(libs.testcontainers.junit.jupiter)
         api(libs.testcontainers.postgresql)
         api(libs.postgresql)

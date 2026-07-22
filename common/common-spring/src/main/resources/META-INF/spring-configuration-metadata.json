@@ -311,7 +311,7 @@
     {
       "name": "tripcrm.web.errors.enabled",
       "type": "java.lang.Boolean",
-      "defaultValue": true,
+      "defaultValue": false,
       "description": "Whether global web exception handling should be registered."
     },
     {

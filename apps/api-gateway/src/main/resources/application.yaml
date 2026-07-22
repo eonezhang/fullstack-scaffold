@@ -1,0 +1,68 @@
+spring:
+  application:
+    name: api-gateway
+  security:
+    oauth2:
+      client:
+        registration:
+          sas:
+            provider: sas
+            client-id: ${OIDC_CLIENT_ID:apigateway}
+            client-secret: ${OIDC_CLIENT_SECRET:apisecret}
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            scope:
+              - openid
+              - profile
+        provider:
+          sas:
+            issuer-uri: ${OIDC_ISSUER_URI:http://localhost:9000}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASS:123456}
+      database: ${REDIS_DB:0}
+  session:
+    redis:
+      namespace: ${REDIS_SESSION_NAMESPACE:tripcrm:gateway:session}
+  cloud:
+    gateway:
+      server:
+        webflux:
+          default-filters:
+            - TokenRelay=
+          routes:
+            - id: auth-registration
+              uri: ${AUTH_SERVER_URI:http://localhost:9000}
+              predicates:
+                - Path=/users/register
+            - id: cms-organizations
+              uri: ${CMS_SERVER_URI:http://localhost:9001}
+              predicates:
+                - Path=/organizations/**
+            - id: cms-organization-invitations
+              uri: ${CMS_SERVER_URI:http://localhost:9001}
+              predicates:
+                - Path=/organization-invitations/**
+
+server:
+  reactive:
+    session:
+      cookie:
+        name: GATEWAY_SESSION
+        http-only: true
+        same-site: lax
+        secure: ${SESSION_COOKIE_SECURE:false}
+
+tripcrm:
+  web:
+    errors:
+      enabled: true
+
+logging:
+  level:
+    org.springframework.security: TRACE
+    org.springframework.security.oauth2: TRACE
+    reactor.netty: DEBUG
+    cn.tripcrm: TRACE

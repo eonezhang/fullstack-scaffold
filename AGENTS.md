@@ -3,6 +3,8 @@
 1. **Pre-flight Check (Rule Activation):**
    - Before executing ANY user request or generating code, scan the user query and affected file paths for keywords listed in the `Rules Mapping & Activation Trigger` table.
    - If a match is found (e.g., user mentions "Bounded Context", "Domain Event", "Modulith", or modifies files within a Java backend structure), you MUST internally load and inject the content of `.harness/rules/java_ddd_modulith.md` into your current runtime context as a top-priority system prompt.
+2. **Post-change Verification:**
+   - After applying code changes, run `./gradlew startupSmokeTest` to ensure no breaking changes were introduced to existing startup behavior.
 
 ## Java Quality Rules
 
@@ -17,7 +19,9 @@
 - PMD tests: avoid repeated path/string literals; extract constants. Keep each test method under assert limit by extracting assertion helpers.
 - Spotless is authoritative for Java import order and wrapping. Run/follow `spotlessJava` output before final result.
 - Testcontainers PostgreSQL here: import `org.testcontainers.postgresql.PostgreSQLContainer`, not `org.testcontainers.containers.PostgreSQLContainer`.
-- Testcontainers PostgreSQL here: use `postgres:16-alpine`; do not use `postgres:17-alpine` unless user asks version change.- If generated code violates these rules, fix before presenting result.
+- Testcontainers PostgreSQL here: use `postgres:16-alpine`; do not use `postgres:17-alpine` unless user asks version change.
+- For JPA entities using Snowflake IDs, inherit from `AbstractSnowflakeJpaEntity` (or `AbstractSnowflakeAuditedPO` for audited POs) instead of declaring `@Id` and `@SnowflakeId` manually. For bounded context POs mapping from domain models, ensure the ID field is annotated with `@Id` and `@SnowflakeId` to support both pre-assigned and automatic ID generation.
+- If generated code violates these rules, fix before presenting result.
 
 ## Rules Mapping & Activation Trigger
 

@@ -24,7 +24,6 @@ val mainSourceSet = sourceSets.named(SourceSet.MAIN_SOURCE_SET_NAME).get()
 
 val integrationTestSourceSet = sourceSets.create("integrationTest") {
     java.srcDir("src/integrationTest/java")
-    resources.srcDir("src/integrationTest/resources")
 
     compileClasspath += mainSourceSet.output
     runtimeClasspath += output + compileClasspath
@@ -32,7 +31,6 @@ val integrationTestSourceSet = sourceSets.create("integrationTest") {
 
 val functionalTestSourceSet = sourceSets.create("functionalTest") {
     java.srcDir("src/functionalTest/java")
-    resources.srcDir("src/functionalTest/resources")
 
     compileClasspath += mainSourceSet.output
     runtimeClasspath += output + compileClasspath
@@ -56,6 +54,10 @@ configurations.named(functionalTestSourceSet.runtimeOnlyConfigurationName) {
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+    jvmArgs(
+        "-Xshare:off",
+        "--enable-native-access=ALL-UNNAMED",
+    )
 
     reports {
         html.required.set(true)

@@ -1,0 +1,507 @@
+{
+  "info": {
+    "_postman_id": "3f4e7811-4b04-4f2e-9067-0b85a711cb8d",
+    "name": "TripCRM API Gateway",
+    "description": "Import this collection into Postman to test auth-server and cms-server endpoints through apps/api-gateway.\n\nGateway default URL: http://localhost:8080.\n\nProtected CMS endpoints are authenticated by the gateway OAuth2 login session, not by direct bearer-token resource-server auth. Log in through the gateway first, then copy the GATEWAY_SESSION cookie into `gateway_session`. For mutating protected requests, also copy the XSRF-TOKEN cookie into `xsrf_token`; the collection sends it as `X-XSRF-TOKEN`.\n\nThe gateway currently routes `/users/register`, `/organizations/**`, and `/organization-invitations/**`. Auth-server OAuth2/login framework endpoints are used by the gateway but are not explicitly proxied as auth-server API routes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "gateway_base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "gateway_session",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "xsrf_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "organization_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "invitation_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "invitation_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "registered_user_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "unique_suffix",
+      "value": "{{$timestamp}}",
+      "type": "string"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.collectionVariables.get('unique_suffix')) {",
+          "  pm.collectionVariables.set('unique_suffix', Date.now().toString());",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Gateway",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "GATEWAY_SESSION={{gateway_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway_base_url}}/health",
+              "host": [
+                "{{gateway_base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Gateway health endpoint. Current gateway security requires an authenticated session for this route."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auth Server via Gateway",
+      "item": [
+        {
+          "name": "Register User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('created or duplicate registration response', function () {",
+                  "  pm.expect([201, 409]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.id) {",
+                  "    pm.collectionVariables.set('registered_user_id', String(body.id));",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"org-user-{{unique_suffix}}\",\n  \"email\": \"org-user-{{unique_suffix}}@example.com\",\n  \"password\": \"ChangeMe123!\"\n}"
+            },
+            "url": {
+              "raw": "{{gateway_base_url}}/users/register",
+              "host": [
+                "{{gateway_base_url}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            },
+            "description": "Registers a global organization user. This route is public and exempt from gateway CSRF protection."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Organizations via Gateway",
+      "item": [
+        {
+          "name": "Submit Organization Application",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('application created', function () {",
+                  "  pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.id) {",
+                  "    pm.collectionVariables.set('organization_id', String(body.id));",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "GATEWAY_SESSION={{gateway_session}}; XSRF-TOKEN={{xsrf_token}}",
+                "type": "text"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{xsrf_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"TripCRM Demo {{unique_suffix}}\",\n  \"slug\": \"tripcrm-demo-{{unique_suffix}}\",\n  \"contactEmail\": \"owner-{{unique_suffix}}@example.com\",\n  \"description\": \"Demo organization application submitted through the API gateway.\"\n}"
+            },
+            "url": {
+              "raw": "{{gateway_base_url}}/organizations/applications",
+              "host": [
+                "{{gateway_base_url}}"
+              ],
+              "path": [
+                "organizations",
+                "applications"
+              ]
+            },
+            "description": "Requires a logged-in gateway session for the applicant user."
+          },
+          "response": []
+        },
+        {
+          "name": "List Organization Applications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "GATEWAY_SESSION={{gateway_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway_base_url}}/organizations/applications?status=PENDING_APPROVAL",
+              "host": [
+                "{{gateway_base_url}}"
+              ],
+              "path": [
+                "organizations",
+                "applications"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PENDING_APPROVAL",
+                  "description": "Allowed values: PENDING_APPROVAL, PROVISIONING, APPROVED, REJECTED, PROVISIONING_FAILED. Remove this param to list all."
+                }
+              ]
+            },
+            "description": "Requires ROLE_SYSADMIN in the logged-in user's authorities."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Organization",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "GATEWAY_SESSION={{gateway_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway_base_url}}/organizations/{{organization_id}}",
+              "host": [
+                "{{gateway_base_url}}"
+              ],
+              "path": [
+                "organizations",
+                "{{organization_id}}"
+              ]
+            },
+            "description": "Gets lifecycle state for an organization."
+          },
+          "response": []
+        },
+        {
+          "name": "Approve Organization",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "GATEWAY_SESSION={{gateway_session}}; XSRF-TOKEN={{xsrf_token}}",
+                "type": "text"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{xsrf_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway_base_url}}/organizations/{{organization_id}}/approval",
+              "host": [
+                "{{gateway_base_url}}"
+              ],
+              "path": [
+                "organizations",
+                "{{organization_id}}",
+                "approval"
+              ]
+            },
+            "description": "Requires ROLE_SYSADMIN in the logged-in user's authorities. Returns 202 when provisioning is accepted."
+          },
+          "response": []
+        },
+        {
+          "name": "Reject Organization",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "GATEWAY_SESSION={{gateway_session}}; XSRF-TOKEN={{xsrf_token}}",
+                "type": "text"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{xsrf_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"The application is missing required verification details.\"\n}"
+            },
+            "url": {
+              "raw": "{{gateway_base_url}}/organizations/{{organization_id}}/rejection",
+              "host": [
+                "{{gateway_base_url}}"
+              ],
+              "path": [
+                "organizations",
+                "{{organization_id}}",
+                "rejection"
+              ]
+            },
+            "description": "Requires ROLE_SYSADMIN in the logged-in user's authorities."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Invitations via Gateway",
+      "item": [
+        {
+          "name": "Create Organization Invitation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('invitation created', function () {",
+                  "  pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.id) {",
+                  "    pm.collectionVariables.set('invitation_id', String(body.id));",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "GATEWAY_SESSION={{gateway_session}}; XSRF-TOKEN={{xsrf_token}}",
+                "type": "text"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{xsrf_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"invitee-{{unique_suffix}}@example.com\",\n  \"role\": \"MEMBER\"\n}"
+            },
+            "url": {
+              "raw": "{{gateway_base_url}}/organizations/{{organization_id}}/invitations",
+              "host": [
+                "{{gateway_base_url}}"
+              ],
+              "path": [
+                "organizations",
+                "{{organization_id}}",
+                "invitations"
+              ]
+            },
+            "description": "Requires the logged-in user to be an active ADMIN of the organization. Allowed role values: ADMIN, MEMBER. The response intentionally does not expose the secret invitation token."
+          },
+          "response": []
+        },
+        {
+          "name": "List Organization Invitations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "GATEWAY_SESSION={{gateway_session}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway_base_url}}/organizations/{{organization_id}}/invitations",
+              "host": [
+                "{{gateway_base_url}}"
+              ],
+              "path": [
+                "organizations",
+                "{{organization_id}}",
+                "invitations"
+              ]
+            },
+            "description": "Requires the logged-in user to be an active ADMIN of the organization."
+          },
+          "response": []
+        },
+        {
+          "name": "Accept Organization Invitation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "GATEWAY_SESSION={{gateway_session}}; XSRF-TOKEN={{xsrf_token}}",
+                "type": "text"
+              },
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{xsrf_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway_base_url}}/organization-invitations/{{invitation_token}}/acceptance",
+              "host": [
+                "{{gateway_base_url}}"
+              ],
+              "path": [
+                "organization-invitations",
+                "{{invitation_token}}",
+                "acceptance"
+              ]
+            },
+            "description": "Requires a logged-in gateway session for a user whose JWT email matches the invitation email. Set `invitation_token` from the invitation link delivered by the app; list/create invitation responses do not expose this secret."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

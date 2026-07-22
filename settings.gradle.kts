@@ -30,7 +30,9 @@ rootProject.name = "java-gradle-scaffold"
 includeBuild("build-logic")
 
 include("platform")
-include("app")
 include("common:common-core")
 include("common:common-spring")
-include("webapp")
+include("apps:cms-shared")
+include("apps:auth-server")
+include("apps:api-gateway")
+include("apps:cms-server")

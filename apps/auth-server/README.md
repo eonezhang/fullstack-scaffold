@@ -1,0 +1,3 @@
+- Added test-only users:
+  - sample-sysadmin / test-password
+  - sample-org-user / test-password

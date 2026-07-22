@@ -37,3 +37,13 @@ tasks.register<ValidateScaffoldTask>("validateScaffold") {
     description = "Runs scaffold-level validation checks that do not require module implementation yet."
     rootDirectory.set(layout.projectDirectory)
 }
+
+tasks.register("startupSmokeTest") {
+    group = "verification"
+    description = "Runs startup smoke tests for auth-server, api-gateway, and cms-server."
+    dependsOn(
+        ":apps:auth-server:startupSmokeTest",
+        ":apps:api-gateway:startupSmokeTest",
+        ":apps:cms-server:startupSmokeTest",
+    )
+}

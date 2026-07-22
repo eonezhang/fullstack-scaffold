@@ -5,6 +5,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -18,6 +19,8 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class CommonRestExceptionHandlerTest {
+  private static final String INTERNAL_SERVER_ERROR_MESSAGE = "Internal server error.";
+
   private final CommonRestExceptionHandler handler = new CommonRestExceptionHandler();
 
   @Mock private MethodArgumentNotValidException validationException;
@@ -52,5 +55,22 @@ class CommonRestExceptionHandlerTest {
     ErrorResponse response = handler.handleValidation(validationException).getBody();
 
     assertThat(response.message()).isEqualTo("email must not be blank");
+  }
+
+  @Test
+  void mapsRuntimeExceptionToHttpInternalServerError() {
+    ResponseEntity<ErrorResponse> response =
+        handler.handleRuntimeException(new IllegalStateException("boom"));
+
+    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
+    assertThat(response.getBody().message()).isEqualTo(INTERNAL_SERVER_ERROR_MESSAGE);
+  }
+
+  @Test
+  void mapsExceptionToHttpInternalServerError() {
+    ResponseEntity<ErrorResponse> response = handler.handleException(new Exception("boom"));
+
+    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
+    assertThat(response.getBody().message()).isEqualTo(INTERNAL_SERVER_ERROR_MESSAGE);
   }
 }

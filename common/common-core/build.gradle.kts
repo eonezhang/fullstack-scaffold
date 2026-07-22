@@ -10,10 +10,8 @@ dependencies {
     api(platform(project(":platform")))
     testImplementation(platform(project(":platform")))
 
-    api(libs.jackson.databind)
     api(libs.jakarta.persistence.api)
+    api(libs.jackson.databind)
     api(libs.hibernate.core)
     api(libs.slf4j.api)
-
-    implementation(libs.jackson.datatype.jsr310)
 }

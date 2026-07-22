@@ -1,0 +1,2 @@
+cn.tripcrm.common.spring.CommonSpringConfiguration
+cn.tripcrm.common.spring.CommonReactiveWebConfiguration

@@ -29,6 +29,7 @@ dependencies {
 
     implementation(pluginArtifact(libs.plugins.spotbugs, "com.github.spotbugs.snom", "spotbugs-gradle-plugin"))
     implementation(pluginArtifact(libs.plugins.spotless, "com.diffplug.spotless", "spotless-plugin-gradle"))
+    implementation(libs.guava)
     implementation(pluginArtifact(libs.plugins.dependency.check, "org.owasp", "dependency-check-gradle"))
     implementation(pluginArtifact(libs.plugins.dependency.updates, "com.github.ben-manes", "gradle-versions-plugin"))
     implementation(

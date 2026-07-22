@@ -1,0 +1,33 @@
+{
+  "name": "e2e",
+  "version": "1.0.0",
+  "description": "Cucumber + Playwright E2E tests for the headless CMS workflows.",
+  "scripts": {
+    "test": "cucumber-js",
+    "test:registration": "cucumber-js --tags '@registration'",
+    "test:organization": "cucumber-js --tags '@organization'",
+    "test:invitation": "cucumber-js --tags '@invitation'",
+    "test:smoke": "cucumber-js --tags '@smoke'",
+    "test:approval": "cucumber-js --tags '@approval'",
+    "test:auth": "cucumber-js --tags '@auth'",
+    "test:dry-run": "cucumber-js --dry-run",
+    "test:debug": "PWDEBUG=1 cucumber-js",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "cucumber",
+    "playwright",
+    "e2e"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@cucumber/cucumber": "^12.9.0",
+    "@playwright/test": "^1.54.2",
+    "@types/node": "^24.0.15",
+    "dotenv": "^16.6.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.8.3"
+  }
+}
