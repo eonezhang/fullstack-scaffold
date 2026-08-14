@@ -73,6 +73,8 @@ class ThirdPartyLoginStartupIntegrationTest {
     registry.add(
         "spring.data.redis.url",
         () -> "redis://" + REDIS.getHost() + ':' + REDIS.getMappedPort(REDIS_PORT));
+    registry.add("spring.redis-stream.host", REDIS::getHost);
+    registry.add("spring.redis-stream.port", () -> REDIS.getMappedPort(REDIS_PORT));
   }
 
   @Test
