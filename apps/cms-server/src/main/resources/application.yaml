@@ -37,6 +37,10 @@ tripcrm:
 
 integration:
   redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASS:123456}
+    database: ${REDIS_INTEGRATION_DB:0}
     cms-command-stream: ${CMS_COMMAND_STREAM:tripcrm:cms:membership-commands}
     auth-result-stream: ${AUTH_RESULT_STREAM:tripcrm:auth:membership-results}
     cms-result-group: ${CMS_RESULT_GROUP:cms-membership-workers}

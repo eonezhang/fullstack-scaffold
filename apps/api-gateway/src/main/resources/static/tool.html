@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>API Gateway Tool</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f4efe5;
+        --panel: rgba(255, 252, 246, 0.92);
+        --panel-strong: #fffaf2;
+        --text: #1e1b16;
+        --muted: #62584a;
+        --accent: #0d9488;
+        --accent-strong: #115e59;
+        --border: rgba(122, 103, 74, 0.24);
+        --shadow: 0 24px 60px rgba(49, 40, 29, 0.14);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(13, 148, 136, 0.18), transparent 30%),
+          radial-gradient(circle at bottom right, rgba(180, 83, 9, 0.16), transparent 24%),
+          linear-gradient(135deg, #f7f0e2 0%, #efe5d4 52%, #f8f4ee 100%);
+        padding: 2px 10px 8px;
+      }
+
+      main {
+        margin: 0 auto;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .hero {
+        padding: 12px 5px 5px;
+        background:
+          linear-gradient(120deg, rgba(13, 148, 136, 0.18), rgba(255, 250, 242, 0.2)),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.64), rgba(255, 255, 255, 0));
+        border-bottom: 1px solid var(--border);
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: clamp(2rem, 3vw, 3.2rem);
+        line-height: 1;
+        letter-spacing: -0.04em;
+      }
+
+      .subtitle {
+        margin: 0;
+        max-width: 760px;
+        color: var(--muted);
+        font-size: 1rem;
+        line-height: 1.6;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+        gap: 0;
+      }
+
+      .controls,
+      .workspace {
+        padding: 8px 10px 10px;
+      }
+
+      .controls {
+        background: rgba(249, 244, 235, 0.86);
+        border-right: 1px solid var(--border);
+      }
+
+      .field {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+
+      label {
+        font-size: 0.9rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      select,
+      textarea,
+      input,
+      button {
+        font: inherit;
+      }
+
+      select,
+      textarea,
+      input {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--panel-strong);
+        padding: 5px 8px;
+        color: var(--text);
+        transition:
+          border-color 140ms ease,
+          box-shadow 140ms ease,
+          transform 140ms ease;
+      }
+
+      select:focus,
+      textarea:focus,
+      input:focus {
+        outline: none;
+        border-color: rgba(13, 148, 136, 0.8);
+        box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.14);
+      }
+
+      textarea {
+        min-height: 220px;
+        resize: vertical;
+        line-height: 1.2;
+      }
+
+      .path-note,
+      .status-note {
+        color: var(--muted);
+        font-size: 0.92rem;
+        line-height: 1.5;
+      }
+
+      .button-row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-top: 8px;
+      }
+
+      button {
+        appearance: none;
+        border: 0;
+        border-radius: 999px;
+        padding: 12px 22px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+        color: #fffdf8;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 14px 26px rgba(17, 94, 89, 0.24);
+        transition:
+          transform 160ms ease,
+          box-shadow 160ms ease,
+          opacity 160ms ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 18px 30px rgba(17, 94, 89, 0.28);
+      }
+
+      button:disabled {
+        opacity: 0.72;
+        cursor: wait;
+        transform: none;
+      }
+
+      .workspace {
+        display: grid;
+        gap: 18px;
+      }
+
+      .response-shell {
+        display: grid;
+        gap: 10px;
+      }
+
+      .catalog {
+        display: grid;
+        gap: 14px;
+      }
+
+      .catalog-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .catalog-card {
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 18px;
+        background: rgba(255, 255, 255, 0.58);
+        display: grid;
+        gap: 10px;
+      }
+
+      .catalog-card h2 {
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.3;
+      }
+
+      .catalog-card p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        padding: 0 12px;
+        border-radius: 999px;
+        background: rgba(13, 148, 136, 0.12);
+        color: var(--accent-strong);
+        border: 1px solid rgba(13, 148, 136, 0.16);
+        font-size: 0.84rem;
+        font-weight: 700;
+      }
+
+      .pill.muted {
+        background: rgba(122, 103, 74, 0.1);
+        color: var(--muted);
+        border-color: rgba(122, 103, 74, 0.16);
+      }
+
+      .sample-shell {
+        display: grid;
+        gap: 6px;
+      }
+
+      .sample-shell strong {
+        font-size: 0.84rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+
+      .meta {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .meta-card {
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 5px;
+        background: rgba(255, 255, 255, 0.58);
+      }
+
+      .meta-card strong {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 0.84rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+
+      pre {
+        margin: 0;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-family: "SFMono-Regular", "Menlo", "Monaco", monospace;
+      }
+
+      @media (max-width: 860px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+
+        .controls {
+          border-right: 0;
+          border-bottom: 1px solid var(--border);
+        }
+
+        .meta {
+          grid-template-columns: 1fr;
+        }
+
+        .catalog-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="hero">
+        <h1>Gateway API Tool</h1>
+        <p class="subtitle">
+          Pick a preset route, adjust the HTTP method or request body, and send it through the
+          gateway with the current browser session.
+        </p>
+      </section>
+
+      <section class="layout">
+        <aside class="controls">
+          
+          <div class="field">
+            <label for="organization">Organization</label>
+              <input id="organization" value="338990929870323712" />
+          </div>
+
+          <div class="field">
+            <label for="requestPreset">Preset Endpoint</label>
+            <select id="requestPreset"></select>
+          </div>
+
+          <div class="field">
+            <label for="requestMethod">HTTP Method</label>
+            <select id="requestMethod">
+              <option value="GET">GET</option>
+              <option value="POST">POST</option>
+              <option value="PUT">PUT</option>
+              <option value="PATCH">PATCH</option>
+              <option value="DELETE">DELETE</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="requestPath">Request Path</label>
+            <input id="requestPath" type="text" spellcheck="false" />
+            <div class="path-note">
+              Use a same-origin relative path such as
+              <code>/organization-invitations/xxx/acceptance</code>.
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="requestBody">Request Body</label>
+            <textarea id="requestBody" spellcheck="false"></textarea>
+          </div>
+
+          <div class="button-row">
+            <button id="submitButton" type="button">Send Request</button>
+            <span id="statusNote" class="status-note">Idle</span>
+          </div>
+        </aside>
+
+        <section class="workspace">
+          <!--
+          <div class="catalog">
+            <div>
+              <label for="endpointCatalog">Endpoint Catalog</label>
+              <p class="status-note">
+                This list includes app endpoints from `cms-server` and `auth-server`. Spring
+                Security and Spring Authorization Server protocol endpoints are intentionally
+                omitted here, except for `/userinfo`.
+              </p>
+            </div>
+            <div id="endpointCatalog" class="catalog-grid"></div>
+          </div>
+        -->
+          <div class="meta">
+            <div class="meta-card">
+              <strong>Response Status</strong>
+              <pre id="responseStatus">No response yet.</pre>
+            </div>
+            <div class="meta-card">
+              <strong>Response Headers</strong>
+              <pre id="responseHeaders">No response yet.</pre>
+            </div>
+          </div>
+
+          <div class="response-shell">
+            <label for="responseBody">Response Body</label>
+            <textarea id="responseBody" readonly spellcheck="false"></textarea>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script>
+      const organizationInput = document.getElementById("organization");
+      const presetSelect = document.getElementById("requestPreset");
+      const methodSelect = document.getElementById("requestMethod");
+      const pathInput = document.getElementById("requestPath");
+      const requestBody = document.getElementById("requestBody");
+      const responseStatus = document.getElementById("responseStatus");
+      const responseHeaders = document.getElementById("responseHeaders");
+      const responseBody = document.getElementById("responseBody");
+      const submitButton = document.getElementById("submitButton");
+      const statusNote = document.getElementById("statusNote");
+      const endpointCatalog = document.getElementById("endpointCatalog");
+
+      const DEFAULT_INVITATION_TOKEN = "raw-token";
+      const ORGANIZATION_RESPONSE_PRESETS = new Set([
+        "applyOrganization",
+        "listApplications",
+        "getOrganization",
+        "approveOrganization",
+        "rejectOrganization"
+      ]);
+      const INVITATION_RESPONSE_PRESETS = new Set([
+        "createInvitation",
+        "listInvitations"
+      ]);
+
+      const endpointDefinitions = [
+        {
+          key: "authHealth",
+          label: "Auth server health check",
+          service: "auth-server",
+          method: "GET",
+          path: () => "/health",
+          body: "",
+          auth: "Anonymous",
+          sample: "No request body",
+          note: "Path collides with the gateway-local health endpoint, so this preset exercises the gateway path."
+        },
+        {
+          key: "registerUser",
+          label: "Register a global user",
+          service: "auth-server",
+          method: "POST",
+          path: () => "/users/register",
+          body: {
+            username: "new-member",
+            email: "new.member@example.com",
+            password: "secret-pass"
+          },
+          auth: "Anonymous",
+          sample: "Based on auth-server integration test data.",
+          note: "Use a fresh username and email each time to avoid the duplicate-email 409 response."
+        },
+        {
+          key: "userInfo",
+          label: "Current OIDC user info",
+          service: "auth-server",
+          method: "GET",
+          path: () => "/userinfo",
+          body: "",
+          auth: "Logged-in user",
+          sample: "No request body",
+          note: "Requires a gateway browser session with an authenticated token relay."
+        },
+        {
+          key: "applyOrganization",
+          label: "Submit organization application",
+          service: "cms-server",
+          method: "POST",
+          path: () => "/organizations/applications",
+          body: {
+            name: "Example Org",
+            slug: "example-org",
+            contactEmail: "owner@example.com",
+            description: "Regional travel content and operations workspace."
+          },
+          auth: "Logged-in user",
+          sample: "Creates a new pending application.",
+          note: "Useful first call if you need a fresh organization ID for the follow-up CMS routes."
+        },
+        {
+          key: "listApplications",
+          label: "List organization applications",
+          service: "cms-server",
+          method: "GET",
+          path: () => "/organizations/applications?status=APPROVED",
+          body: "",
+          auth: "SYSADMIN",
+          sample: "Query sample uses status=APPROVED.",
+          note: "Change the query string to `PENDING`, `PROVISIONING`, or another enum value as needed."
+        },
+        {
+          key: "getOrganization",
+          label: "Get organization lifecycle state",
+          service: "cms-server",
+          method: "GET",
+          path: ({ organizationId }) => `/organizations/${organizationId}`,
+          body: "",
+          auth: "Logged-in user",
+          sample: "Default ID comes from the control panel on the left.",
+          note: "Use the organization ID returned from the application or list endpoints."
+        },
+        {
+          key: "approveOrganization",
+          label: "Approve organization",
+          service: "cms-server",
+          method: "POST",
+          path: ({ organizationId }) => `/organizations/${organizationId}/approval`,
+          body: "",
+          auth: "SYSADMIN",
+          sample: "No request body",
+          note: "Starts asynchronous provisioning for the applicant as an ADMIN."
+        },
+        {
+          key: "rejectOrganization",
+          label: "Reject organization",
+          service: "cms-server",
+          method: "POST",
+          path: ({ organizationId }) => `/organizations/${organizationId}/rejection`,
+          body: {
+            reason: "Missing compliance documents"
+          },
+          auth: "SYSADMIN",
+          sample: "Reason payload only.",
+          note: "Use for negative-path testing after creating a pending application."
+        },
+        {
+          key: "createInvitation",
+          label: "Create organization invitation",
+          service: "cms-server",
+          method: "POST",
+          path: ({ organizationId }) => `/organizations/${organizationId}/invitations`,
+          body: {
+            email: "member@example.com"
+          },
+          auth: "Organization ADMIN",
+          sample: "Invitee email matches CMS test fixtures.",
+          note: "This returns invitation metadata; the raw acceptance token is typically delivered out-of-band."
+        },
+        {
+          key: "listInvitations",
+          label: "List organization invitations",
+          service: "cms-server",
+          method: "GET",
+          path: ({ organizationId }) => `/organizations/${organizationId}/invitations`,
+          body: "",
+          auth: "Organization ADMIN",
+          sample: "No request body",
+          note: "Use after invitation creation to inspect the invitation list for the selected organization."
+        },
+        {
+          key: "acceptInvitation",
+          label: "Accept organization invitation",
+          service: "cms-server",
+          method: "POST",
+          path: ({ invitationToken }) =>
+            `/organization-invitations/${invitationToken}/acceptance`,
+          body: "",
+          auth: "Invited user",
+          sample: "Default token is a placeholder: `raw-token`.",
+          note: "The authenticated user email must match the invitation target email."
+        }
+      ];
+
+      function prettyJson(value) {
+        return JSON.stringify(value, null, 2);
+      }
+
+      function buildContext() {
+        return {
+          organizationId: organizationInput.value.trim() || "338990929870323712",
+          invitationToken: DEFAULT_INVITATION_TOKEN
+        };
+      }
+
+      function getCsrfToken() {
+        const csrfCookie = document.cookie
+          .split("; ")
+          .find((entry) => entry.startsWith("XSRF-TOKEN="));
+        return csrfCookie ? decodeURIComponent(csrfCookie.split("=")[1]) : "";
+      }
+
+      function renderPreset(key) {
+        const preset = endpointDefinitions.find((entry) => entry.key === key);
+        const context = buildContext();
+        methodSelect.value = preset.method;
+        pathInput.value = preset.path(context);
+        requestBody.value =
+          preset.body === "" ? "" : prettyJson(typeof preset.body === "function" ? preset.body(context) : preset.body);
+        statusNote.textContent = isBodyMethod(preset.method)
+          ? "Body will be sent with this method."
+          : "Selected method does not send a request body.";
+      }
+
+      function isBodyMethod(method) {
+        return ["POST", "PUT", "PATCH", "DELETE"].includes(method);
+      }
+
+      function formatBody(text) {
+        if (!text.trim()) {
+          return "";
+        }
+
+        try {
+          return prettyJson(JSON.parse(text));
+        } catch (error) {
+          return text;
+        }
+      }
+
+      function firstObject(value) {
+        if (Array.isArray(value)) {
+          return value.find((entry) => entry && typeof entry === "object") || null;
+        }
+
+        return value && typeof value === "object" ? value : null;
+      }
+
+      function syncOrganizationIdFromResponse(presetKey, rawResponseBody) {
+        if (!rawResponseBody.trim()) {
+          return false;
+        }
+
+        let parsedResponse;
+        try {
+          parsedResponse = JSON.parse(rawResponseBody);
+        } catch (error) {
+          return false;
+        }
+
+        const responseObject = firstObject(parsedResponse);
+        if (!responseObject) {
+          return false;
+        }
+
+        const nextOrganizationId = INVITATION_RESPONSE_PRESETS.has(presetKey)
+          ? responseObject.organizationId
+          : ORGANIZATION_RESPONSE_PRESETS.has(presetKey)
+            ? responseObject.id
+            : null;
+
+        if (nextOrganizationId === null || nextOrganizationId === undefined) {
+          return false;
+        }
+
+        organizationInput.value = String(nextOrganizationId);
+        return true;
+      }
+
+      function renderCatalog() {
+        const context = buildContext();
+        endpointCatalog.innerHTML = "";
+        endpointDefinitions.forEach((endpoint) => {
+          const card = document.createElement("article");
+          card.className = "catalog-card";
+          const sampleBody =
+            endpoint.body === ""
+              ? "No request body"
+              : prettyJson(typeof endpoint.body === "function" ? endpoint.body(context) : endpoint.body);
+          card.innerHTML = `
+            <div class="pill-row">
+              <span class="pill">${endpoint.method}</span>
+              <span class="pill muted">${endpoint.service}</span>
+              <span class="pill muted">${endpoint.auth}</span>
+            </div>
+            <h2>${endpoint.label}</h2>
+            <pre>${endpoint.path(context)}</pre>
+            <p>${endpoint.note}</p>
+            <div class="sample-shell">
+              <strong>Test Data</strong>
+              <pre>${sampleBody}</pre>
+            </div>
+          `;
+          endpointCatalog.append(card);
+        });
+      }
+
+      endpointDefinitions.forEach((preset) => {
+        const option = document.createElement("option");
+        option.value = preset.key;
+        option.textContent = preset.label;
+        presetSelect.append(option);
+      });
+
+      presetSelect.addEventListener("change", () => {
+        renderPreset(presetSelect.value);
+      });
+
+      organizationInput.addEventListener("input", () => {
+        // renderCatalog();
+        renderPreset(presetSelect.value);
+      });
+
+      methodSelect.addEventListener("change", () => {
+        statusNote.textContent = isBodyMethod(methodSelect.value)
+          ? "Body will be sent with this method."
+          : "Selected method does not send a request body.";
+      });
+
+      submitButton.addEventListener("click", async () => {
+        const method = methodSelect.value;
+        const path = pathInput.value.trim();
+        const headers = {
+          Accept: "application/json, text/plain, */*"
+        };
+
+        if (!path) {
+          statusNote.textContent = "Request path is required.";
+          return;
+        }
+
+        let payload = null;
+        if (isBodyMethod(method) && requestBody.value.trim()) {
+          try {
+            payload = JSON.stringify(JSON.parse(requestBody.value));
+            headers["Content-Type"] = "application/json";
+          } catch (error) {
+            statusNote.textContent = "Request body must be valid JSON.";
+            return;
+          }
+        }
+
+        const csrfToken = getCsrfToken();
+        if (csrfToken) {
+          headers["X-XSRF-TOKEN"] = csrfToken;
+        }
+
+        submitButton.disabled = true;
+        statusNote.textContent = "Sending request...";
+        responseStatus.textContent = "Waiting for response...";
+        responseHeaders.textContent = "";
+        responseBody.value = "";
+
+        try {
+          const response = await fetch(path, {
+            method,
+            headers,
+            body: payload,
+            credentials: "same-origin"
+          });
+
+          const rawResponseBody = await response.text();
+          const formattedHeaders = Array.from(response.headers.entries())
+            .map(([name, value]) => `${name}: ${value}`)
+            .join("\n");
+
+          responseStatus.textContent = `${response.status} ${response.statusText}`;
+          responseHeaders.textContent = formattedHeaders || "No response headers.";
+          responseBody.value = formatBody(rawResponseBody);
+          statusNote.textContent =
+            response.ok && syncOrganizationIdFromResponse(presetSelect.value, rawResponseBody)
+              ? "Request completed. Organization synced from response."
+              : "Request completed.";
+        } catch (error) {
+          responseStatus.textContent = "Request failed";
+          responseHeaders.textContent = "No response headers.";
+          responseBody.value = String(error);
+          statusNote.textContent = "Network or browser error while sending request.";
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+
+      // renderCatalog();
+      renderPreset(endpointDefinitions[0].key);
+    </script>
+  </body>
+</html>

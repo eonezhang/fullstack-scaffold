@@ -1,495 +1,89 @@
-# Java Gradle Scaffold
+# TripCRM Headless CMS Platform
 
-Production-grade Gradle scaffold for Java applications and future multi-module Java projects.
+TripCRM 是一个基于 Java 25、Spring Boot 和 Gradle 的无头 CMS 后端平台。当前代码重点覆盖多组织（multi-tenant）基础能力：用户注册与登录、组织申请审批、组织成员角色以及邀请加入流程。内容模型、文章编辑和媒体管理尚未在当前仓库实现。
 
-## What this scaffold provides
+## 服务组成
 
-- Gradle Kotlin DSL only
-- Gradle Wrapper based execution
-- Java 25 toolchain support
-- `build-logic` included build for convention plugins
-- Small module `build.gradle.kts` files
-- Centralized dependency versions through `gradle/libs.versions.toml`
-- Centralized repositories in `settings.gradle.kts`
-- Repository governance with `RepositoriesMode.FAIL_ON_PROJECT_REPOS`
-- Java application convention
-- Java library convention
-- Optional Spring Boot application convention
-- Unit, integration, and functional test layers
-- Checkstyle, PMD, SpotBugs, Spotless, and JaCoCo quality gates
-- Local validation scripts
-- GitHub Actions CI workflow
+| 模块 | 职责 | 默认端口 |
+| --- | --- | --- |
+| `apps/api-gateway` | 对外统一入口、OAuth2/OIDC 登录、Redis WebSession、CSRF 和服务路由 | 8080 |
+| `apps/auth-server` | 用户注册、密码认证、OAuth2 授权服务器、系统管理员和组织成员权限 | 9000 |
+| `apps/cms-server` | 组织申请/审批、邀请、成员投影和 CMS 领域业务 | 9001 |
+| `apps/cms-shared` | 跨服务共享的领域事件和集成消息模型 | - |
 
-## Project layout
+共享模块位于 `common/`，依赖约束位于 `platform/`，Gradle 约定插件位于 `build-logic/`。
+
+## 核心业务流程
+
+1. 用户通过 `/users/register` 注册账号。
+2. 用户提交组织申请，系统管理员审批或驳回。
+3. 审批通过后，CMS 通过 Redis Streams 和 Outbox/Inbox 机制请求 Auth 服务创建组织管理员成员关系。
+4. 组织管理员创建邀请，被邀请用户通过一次性、限时 token 接受邀请并获得 `ADMIN` 或 `MEMBER` 角色。
+
+网关将注册请求转发到 Auth 服务，将 `/organizations/**` 和 `/organization-invitations/**` 转发到 CMS 服务。各服务提供 `/health` 健康检查；网关另提供 `/tool` 工具页面。
+
+## 技术栈
+
+- Java 25、Gradle Kotlin DSL、Spring Boot
+- Spring Security、OAuth2/OIDC、Spring Session Redis
+- PostgreSQL、Spring Data JPA、Flyway
+- Redis Streams，用于跨服务命令/结果消息
+- DDD 分层和模块化边界
+- JUnit、AssertJ、Mockito、Cucumber + Playwright E2E
+- Checkstyle、PMD、SpotBugs、Spotless、JaCoCo
+
+## 本地运行
+
+前置条件：JDK 25（或可用的 Gradle toolchain）、Docker、Docker Compose。
+
+启动 PostgreSQL 和 Redis：
+
+```bash
+docker compose up -d postgres redis
+```
+
+启动三个服务（分别执行）：
+
+```bash
+./gradlew :apps:auth-server:bootRun
+./gradlew :apps:cms-server:bootRun
+./gradlew :apps:api-gateway:bootRun
+```
+
+默认访问地址：`http://localhost:8080`（网关）、`http://localhost:9000`（Auth）、`http://localhost:9001`（CMS）。数据库和 Redis 连接可通过各服务 `application.yaml` 中的环境变量覆盖。
+
+## 测试与校验
+
+```bash
+./scripts/backend_test.sh       # 快速单元测试
+./scripts/backend_validation.sh # 完整后端校验
+./scripts/ci_check.sh           # CI 等价校验
+./gradlew startupSmokeTest      # 三个 Spring Boot 服务启动冒烟测试
+```
+
+端到端测试位于 `e2e/`，使用 Cucumber、Playwright 和 TypeScript：
+
+```bash
+cd e2e
+npm install
+npx playwright install
+npm test
+```
+
+完整测试说明见 [`docs/testing.md`](docs/testing.md)，校验说明见 [`docs/validation.md`](docs/validation.md)，开发指南见 [`GUIDE.md`](GUIDE.md)。
+
+## 项目结构
 
 ```text
-.
-├── settings.gradle.kts
-├── build.gradle.kts
-├── gradle.properties
-├── gradle/
-│   ├── libs.versions.toml
-│   └── verification-metadata.xml
-├── build-logic/
-│   ├── settings.gradle.kts
-│   ├── build.gradle.kts
-│   └── src/main/kotlin/
-├── app/
-│   ├── build.gradle.kts
-│   └── src/
-├── config/
-│   ├── checkstyle/
-│   ├── pmd/
-│   └── spotbugs/
-├── scripts/
-│   ├── backend_test.sh
-│   ├── backend_validation.sh
-│   └── ci_check.sh
-├── docs/
-│   ├── build.md
-│   ├── testing.md
-│   ├── release.md
-│   ├── validation.md
-│   └── dependency-governance.md
-└── .github/workflows/
-    └── ci.yml
+apps/
+  api-gateway/       # 对外网关
+  auth-server/       # 认证、用户和成员权限
+  cms-server/       # 组织与邀请领域
+  cms-shared/        # 共享事件/消息
+common/              # 通用 Java/Spring 支持
+platform/            # 依赖约束
+build-logic/         # Gradle 约定插件
+config/              # Checkstyle/PMD/SpotBugs 配置
+docker/              # PostgreSQL 初始化脚本
+e2e/                 # Cucumber + Playwright 测试
 ```
-
-## Quick start
-
-Make sure the Gradle Wrapper and validation scripts are executable:
-
-```bash
-chmod +x gradlew
-chmod +x scripts/*.sh
-```
-
-Check the Gradle version and Java runtime:
-
-```bash
-./gradlew --version
-```
-
-Run fast developer tests:
-
-```bash
-./scripts/backend_test.sh
-```
-
-Run full backend validation:
-
-```bash
-./scripts/backend_validation.sh
-```
-
-Run the CI-equivalent validation command locally:
-
-```bash
-./scripts/ci_check.sh
-```
-
-Run the slower dependency security audit separately:
-
-```bash
-./gradlew ciSecurity --no-parallel --no-configuration-cache
-```
-
-## Common Gradle commands
-
-Run unit tests:
-
-```bash
-./gradlew test
-```
-
-Run integration tests:
-
-```bash
-./gradlew integrationTest
-```
-
-Run functional tests:
-
-```bash
-./gradlew functionalTest
-```
-
-Run all default verification gates:
-
-```bash
-./gradlew clean check
-```
-
-Run formatting checks:
-
-```bash
-./gradlew spotlessCheck
-```
-
-Apply formatting fixes:
-
-```bash
-./gradlew spotlessApply
-```
-
-Generate JaCoCo reports:
-
-```bash
-./gradlew jacocoTestReport
-```
-
-Generate full coverage for all modules and all test layers:
-
-```bash
-./gradlew jacocoAllModulesReport
-```
-
-## Docker images
-
-Default Docker base images live in `gradle.properties`:
-
-```properties
-docker.base-image.java=registry://eclipse-temurin:25-jre
-docker.base-image.spring-boot=registry://eclipse-temurin:25-jre
-docker.base-image.java-local-tar=tar://base-image.tar
-docker.base-image.java-local-daemon=docker://java-base:dev
-```
-
-Supported base image source types:
-
-- `registry://...` for public or private registries
-- `docker://...` for a base image that already exists in the local Docker daemon
-- `tar://...` for a base image tarball on disk
-- no prefix also works and is treated by Jib as a registry image
-
-Relative `tar://` paths are resolved from the repository root so one root
-catalog entry can be reused by every module.
-
-Each Docker-enabled module can override the catalog key, the exact base image
-source, or the target image name in its own `build.gradle.kts`.
-
-Example:
-
-```kotlin
-dockerImage {
-    baseImageName.set("spring-boot")
-    imageName.set("docker.io/cn.tripcrm/webapp")
-}
-```
-
-If a module needs a one-off base image source that is not in `gradle.properties`:
-
-```kotlin
-dockerImage {
-    baseImageSource.set("registry://registry.company.example/runtime/java:25")
-    imageName.set("docker.io/cn.tripcrm/webapp")
-}
-```
-
-Use a local tarball:
-
-```kotlin
-dockerImage {
-    baseImageSource.set("tar://base-image.tar")
-    imageName.set("docker.io/cn.tripcrm/webapp")
-}
-```
-
-Use a local Docker daemon image:
-
-```kotlin
-dockerImage {
-    baseImageSource.set("docker://webapp-base:dev")
-    imageName.set("docker.io/cn.tripcrm/webapp")
-}
-```
-
-Legacy compatibility:
-
-```kotlin
-dockerImage {
-    baseImage.set("eclipse-temurin:25-jre-alpine")
-}
-```
-
-`baseImageSource` wins over `baseImage`, and `baseImage` wins over
-`baseImageName`.
-
-Private registry authentication still uses Jib's standard mechanisms such as
-Docker config files and credential helpers.
-
-The final tag is always the root `version` from `gradle.properties`, so
-`imageName.set("docker.io/cn.tripcrm/webapp")` produces
-`docker.io/cn.tripcrm/webapp:<version>`.
-
-Build images:
-
-```bash
-./gradlew :app:buildLocalImage
-./gradlew :webapp:buildRemoteImage
-```
-
----
-
-- Docker base image catalog belongs in root `gradle.properties` under `docker.base-image.<name>`. Catalog values may be plain registry refs or full Jib source strings such as `registry://...`, `docker://...`, and `tar://...`.
-- Docker-enabled modules here should override `dockerImage.baseImageName`, `dockerImage.baseImageSource`, `dockerImage.baseImage`, or `dockerImage.imageName` in `build.gradle.kts` when needed. Precedence is `baseImageSource > baseImage > baseImageName`.
-- Relative `tar://` base image paths in this repo are resolved from the repository root so one shared catalog entry can be reused by every module.
-- Docker image tag must come from root `version` in `gradle.properties`, not a hardcoded module tag.
-- Docker convention examples:
-
-```properties
-# root gradle.properties
-docker.base-image.java=registry://eclipse-temurin:25-jre
-docker.base-image.spring-boot=registry://eclipse-temurin:25-jre
-docker.base-image.java-local-tar=tar://base-image.tar
-docker.base-image.java-local-daemon=docker://java-base:dev
-```
-
-```kotlin
-// preferred: shared catalog entry + explicit target image name
-dockerImage {
-    baseImageName.set("spring-boot")
-    imageName.set("docker.io/cn/tripcrm/webapp")
-}
-```
-
-```kotlin
-// one-off private registry base image
-dockerImage {
-    baseImageSource.set("registry://registry.company.example/runtime/java:25")
-    imageName.set("docker.io/cn/tripcrm/app")
-}
-```
-
-```kotlin
-// one-off local tar base image
-dockerImage {
-    baseImageSource.set("tar://base-image.tar")
-    imageName.set("docker.io/cn/tripcrm/app")
-}
-```
-
-```kotlin
-// one-off local Docker daemon base image
-dockerImage {
-    baseImageSource.set("docker://java-base:dev")
-    imageName.set("docker.io/cn/tripcrm/app")
-}
-```
-
-```kotlin
-// legacy compatibility only; prefer baseImageSource or baseImageName
-dockerImage {
-    baseImage.set("eclipse-temurin:25-jre-alpine")
-}
-```
-
-- Docker convention anti-patterns: do not hardcode shared base images in module scripts; do not write `imageName.set("docker.io/cn/tripcrm/app:0.1.1-SNAPSHOT")`; do not use module-local relative `tar://` assumptions.
-
-## Application module
-
-The default application module is:
-
-```text
-app
-```
-
-The default entry point is configured in:
-
-```text
-app/build.gradle.kts
-```
-
-Current application main class:
-
-```text
-com.example.app.Main
-```
-
-Run the application:
-
-```bash
-./gradlew :app:run
-```
-
-## Webapp module
-
-The Spring Boot web application module is:
-
-```text
-webapp
-```
-
-Start required external resources:
-
-```bash
-docker-compose up -d
-```
-
-Configure Flyway for the module in `webapp/build.gradle.kts`:
-
-```kotlin
-flywayApplication {
-    dbName.set("webapp")
-    migrationDirectory.set(layout.projectDirectory.dir("src/main/resources/db/migration"))
-}
-```
-
-The extension also supports overriding `dbUrl`, `dbUsername`, and `dbPassword`
-when a module needs non-default connection settings.
-
-Run Flyway migrations for `webapp`:
-
-```bash
-./gradlew :webapp:flywayMigrate
-```
-
-Inspect migration status:
-
-```bash
-./gradlew :webapp:flywayInfo
-```
-
-Default Flyway and application DB settings:
-
-```text
-DB_URL=jdbc:postgresql://localhost:5432/webapp
-DB_USERNAME=postgres
-DB_PASSWORD=postgres
-```
-
-Run the web application:
-
-```bash
-./gradlew :webapp:bootRun
-```
-
-## Add Flyway To New Module
-
-Copy this into a new Spring Boot module:
-
-```kotlin
-plugins {
-    id("spring-boot-application-conventions")
-    id("flyway-application-conventions")
-}
-
-flywayApplication {
-    dbName.set("new-module")
-    migrationDirectory.set(layout.projectDirectory.dir("src/main/resources/db/migration"))
-}
-```
-
-If the module uses a non-default database endpoint, override `dbUrl`, `dbUsername`, and `dbPassword` in the same `flywayApplication` block.
-
-Flyway tasks:
-
-```text
-flywayMigrate
-flywayValidate
-flywayInfo
-flywayRepair
-```
-
-## Build rules
-
-- Use Kotlin DSL only.
-- Do not add `build.gradle` or `settings.gradle` Groovy DSL files.
-- Do not use `buildSrc`.
-- Put shared Gradle behavior in `build-logic`.
-- Keep module build files small.
-- Do not declare repositories in modules.
-- Do not hardcode dependency versions in module build files.
-- Add dependency versions to `gradle/libs.versions.toml`.
-- Add shared dependency constraints to the platform module when the platform module is present.
-- Use the Gradle Wrapper for all local and CI commands.
-
-## Documentation
-
-Read the operational docs:
-
-```text
-docs/build.md
-docs/testing.md
-docs/validation.md
-docs/release.md
-docs/dependency-governance.md
-CONTRIBUTING.md
-```
-
-## How to use platform modules to align dependency versions
-
-```
-dependencies {
-    // for an application module, use implementation instead of api
-    // internal-only libraries should use implementation instead of api
-    implementation(platform(project(":platform")))
-
-    // for a libary module, use api instead of implementation
-    // Test-support modules should use testImplementation instead of api
-    api(platform(project(":platform")))
-
-}
-```
-
-## Dependency governance
-
-```
-./gradlew dependencies --write-locks
-./gradlew --write-verification-metadata sha256 help
-```
-
-## Gradle Tips
-
-stop daemon: `./gradlew --stop`
-Regenerate the metadata for the dependencies your build actually resolves: `./gradlew --write-verification-metadata sha256 clean check`
-
-Generate source metadata: `.\gradlew -I resolve-sources.init.gradle.kts --write-verification-metadata sha256 help`
-
-Generate gradle src metadata: `.\gradlew -I resolve-gradle-distribution.init.gradle.kts --write-verification-metadata sha256 help`
-
-## CI/CD pipeline tasks
-
-Use two CI/CD task types:
-
-- Regular PR/main gate: `./gradlew clean ciCheck`
-- Dependency security audit: `./gradlew ciSecurity --no-parallel --no-configuration-cache`
-
-`ciCheck` is the fast, repeatable gate for pull requests and main-branch validation. It runs `ciTest`, `ciQuality`, and scaffold validation. The root `check` task also depends on `ciCheck`, so `./gradlew clean check` remains a valid local equivalent.
-
-`ciSecurity` is intentionally separate because dependency update reporting and OWASP Dependency Check are slower and are not compatible with this repo's default parallel/configuration-cache settings. Run it in a separate CI job, usually on a schedule or before releases, and avoid sharing the OWASP Dependency Check database between concurrent jobs.
-
-OWASP Dependency Check reads the NVD API key from the Gradle property `nvdApiKey`. For CI, expose it as a secret environment variable named `ORG_GRADLE_PROJECT_nvdApiKey` so Gradle provides the same property without committing the key.
-
-Formatting commands:
-
-- `./gradlew spotlessCheck` checks formatting.
-- `./gradlew spotlessApply` fixes formatting.
-- udpate lockfile by
-
-```
-  ./gradlew \
-    :app:dependencies \
-    :common:common-core:dependencies \
-    :common:common-spring:dependencies \
-    :webapp:dependencies \
-    --write-locks
-```
-
-OR
-
-```build.gradle.kts(root)
-val dependencyReportProjects =
-    listOf(
-        ":app",
-        ":common:common-core",
-        ":common:common-spring",
-        ":webapp",
-    )
-
-tasks.named("dependencies") {
-    dependsOn(dependencyReportProjects.map { "$it:dependencies" })
-}
-```
-
-then run `  ./gradlew dependencies --write-locks`

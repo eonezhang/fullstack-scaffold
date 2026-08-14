@@ -16,7 +16,6 @@ import org.springframework.data.redis.connection.stream.ReadOffset;
 import org.springframework.data.redis.connection.stream.RecordId;
 import org.springframework.data.redis.connection.stream.StreamOffset;
 import org.springframework.data.redis.connection.stream.StreamReadOptions;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -33,7 +32,7 @@ public class RedisMembershipCommandConsumer {
   private static final Logger LOGGER =
       LoggerFactory.getLogger(RedisMembershipCommandConsumer.class);
 
-  private final StringRedisTemplate redis;
+  private final IntegrationRedisClient redis;
   private final MembershipCommandService service;
   private final String stream;
   private final String group;
@@ -49,7 +48,7 @@ public class RedisMembershipCommandConsumer {
    * @param consumerName unique consumer name
    */
   public RedisMembershipCommandConsumer(
-      StringRedisTemplate redis,
+      IntegrationRedisClient redis,
       MembershipCommandService service,
       @Value("${integration.redis.cms-command-stream:tripcrm:cms:membership-commands}")
           String stream,

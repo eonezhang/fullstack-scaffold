@@ -5,7 +5,7 @@ import cn.tripcrm.cmsserver.organization.domain.model.OrganizationStatus;
 
 /** Query representation of an organization lifecycle. */
 public record OrganizationView(
-    Long id,
+    String id,
     String name,
     String slug,
     String contactEmail,
@@ -23,7 +23,7 @@ public record OrganizationView(
    */
   public static OrganizationView from(OrganizationSnapshot snapshot) {
     return new OrganizationView(
-        snapshot.id(),
+        String.valueOf(snapshot.id()),
         snapshot.name(),
         snapshot.slug(),
         snapshot.contactEmail(),

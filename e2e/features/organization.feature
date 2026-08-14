@@ -18,6 +18,7 @@ Feature: Organization lifecycle
     And I submitted a unique organization application
     When I approve the current organization as a system administrator
     Then the response status should be 202
+    And the current organization should eventually be approved
 
   @rejection
   Scenario: A system administrator rejects an organization application

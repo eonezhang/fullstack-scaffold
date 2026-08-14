@@ -5,6 +5,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.Collection;
 import java.util.Locale;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -30,6 +32,7 @@ import cn.tripcrm.common.id.SnowflakeIdGenerator;
 /** Orchestrates invitation issue, query, and asynchronous acceptance. */
 @Service
 public class InvitationService {
+  private static final Logger LOGGER = LoggerFactory.getLogger(InvitationService.class);
 
   private final OrganizationRepository organizations;
   private final InvitationRepository invitations;
@@ -99,11 +102,16 @@ public class InvitationService {
                 now,
                 adminUserId));
     OrganizationInvitation saved = invitations.save(invitation);
-    eventPublisher.publishEvent(
+    var event =
         new InvitationEmailRequestedEvent(
             command.email().trim(),
             organization.snapshot().name(),
-            frontendBaseUrl + "/organization-invitations/" + token.rawToken()));
+            frontendBaseUrl + "/organization-invitations/" + token.rawToken());
+    eventPublisher.publishEvent(event);
+    if (LOGGER.isInfoEnabled()) {
+      LOGGER.info("Invitation email event successfully: {}", event.acceptanceLink());
+    }
+
     return InvitationView.from(saved.snapshot());
   }
 

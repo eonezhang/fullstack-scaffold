@@ -42,6 +42,13 @@ tripcrm:
     errors:
       enabled: true
 
+integration:
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASS:123456}
+    database: ${REDIS_INTEGRATION_DB:0}
+
 logging:
   level:
     org.springframework.security: INFO

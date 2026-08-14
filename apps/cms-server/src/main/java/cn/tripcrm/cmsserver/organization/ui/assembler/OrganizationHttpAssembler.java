@@ -4,6 +4,7 @@ import org.springframework.stereotype.Component;
 
 import cn.tripcrm.cmsserver.organization.application.dto.ApplyOrganizationCommand;
 import cn.tripcrm.cmsserver.organization.application.dto.CreateInvitationCommand;
+import cn.tripcrm.cmsserver.organization.domain.model.OrganizationRole;
 import cn.tripcrm.cmsserver.organization.ui.model.InvitationRequest;
 import cn.tripcrm.cmsserver.organization.ui.model.OrganizationApplicationRequest;
 
@@ -29,6 +30,6 @@ public class OrganizationHttpAssembler {
    * @return invitation command
    */
   public CreateInvitationCommand toCommand(InvitationRequest request) {
-    return new CreateInvitationCommand(request.email(), request.role());
+    return new CreateInvitationCommand(request.email(), OrganizationRole.MEMBER);
   }
 }

@@ -10,6 +10,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class GatewaySecurityConfigurationTest {
 
   private static final String ORGANIZATION_APPLICATIONS_PATH = "/organizations/applications";
+  private static final String TOOL_PAGE_PATH = "/tool";
   private static final String USER_REGISTRATION_PATH = "/users/register";
 
   @Test
@@ -25,6 +26,11 @@ class GatewaySecurityConfigurationTest {
   @Test
   void exemptsPublicUserRegistrationPost() {
     assertThat(matches(HttpMethod.POST, USER_REGISTRATION_PATH)).isFalse();
+  }
+
+  @Test
+  void doesNotProtectToolPageGetRequest() {
+    assertThat(matches(HttpMethod.GET, TOOL_PAGE_PATH)).isFalse();
   }
 
   private static boolean matches(HttpMethod method, String path) {

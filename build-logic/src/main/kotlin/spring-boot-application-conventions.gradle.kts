@@ -1,6 +1,9 @@
+import org.gradle.api.artifacts.VersionCatalogsExtension
+import org.gradle.api.tasks.SourceSetContainer
 import cn.tripcrm.build.buildlogic.docker.DockerConventionExtension
 import org.gradle.api.tasks.bundling.Jar
 import org.springframework.boot.gradle.tasks.bundling.BootJar
+import org.springframework.boot.gradle.tasks.run.BootRun
 
 pluginManager.apply("java-common-conventions")
 pluginManager.apply("java-testing-conventions")
@@ -8,6 +11,8 @@ pluginManager.apply("java-quality-conventions")
 pluginManager.apply("docker-conventions")
 pluginManager.apply("org.springframework.boot")
 pluginManager.apply("io.spring.dependency-management")
+
+val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
 /*
  * Spring Boot application convention.
@@ -33,6 +38,16 @@ pluginManager.apply("io.spring.dependency-management")
 
 extensions.configure<DockerConventionExtension>("dockerImage") {
     baseImageName.convention("spring-boot")
+}
+
+dependencies {
+    add("developmentOnly", libs.findLibrary("spring-boot-devtools").get())
+}
+
+val sourceSets = extensions.getByType<SourceSetContainer>()
+
+tasks.named<BootRun>("bootRun") {
+    sourceResources(sourceSets.named("main").get())
 }
 
 tasks.named<BootJar>("bootJar") {

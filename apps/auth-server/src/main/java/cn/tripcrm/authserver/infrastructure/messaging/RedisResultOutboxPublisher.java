@@ -12,7 +12,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.connection.stream.StreamRecords;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -37,7 +36,7 @@ public class RedisResultOutboxPublisher {
       """;
 
   private final JdbcOperations jdbc;
-  private final StringRedisTemplate redis;
+  private final IntegrationRedisClient redis;
   private final String resultStream;
 
   /**
@@ -49,7 +48,7 @@ public class RedisResultOutboxPublisher {
    */
   public RedisResultOutboxPublisher(
       JdbcOperations jdbc,
-      StringRedisTemplate redis,
+      IntegrationRedisClient redis,
       @Value("${integration.redis.auth-result-stream:tripcrm:auth:membership-results}")
           String resultStream) {
     this.jdbc = jdbc;

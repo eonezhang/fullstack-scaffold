@@ -15,7 +15,6 @@ import org.springframework.data.redis.connection.stream.ReadOffset;
 import org.springframework.data.redis.connection.stream.RecordId;
 import org.springframework.data.redis.connection.stream.StreamOffset;
 import org.springframework.data.redis.connection.stream.StreamReadOptions;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -29,7 +28,7 @@ public class RedisMembershipResultConsumer {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(RedisMembershipResultConsumer.class);
 
-  private final StringRedisTemplate redis;
+  private final IntegrationRedisClient redis;
   private final MembershipResultService service;
   private final String stream;
   private final String group;
@@ -45,7 +44,7 @@ public class RedisMembershipResultConsumer {
    * @param consumerName unique consumer name
    */
   public RedisMembershipResultConsumer(
-      StringRedisTemplate redis,
+      IntegrationRedisClient redis,
       MembershipResultService service,
       @Value("${integration.redis.auth-result-stream:tripcrm:auth:membership-results}")
           String stream,
@@ -95,9 +94,20 @@ public class RedisMembershipResultConsumer {
       redis.opsForStream().createGroup(stream, ReadOffset.from("0-0"), group);
       return true;
     } catch (RedisSystemException exception) {
-      String message = exception.getMessage();
-      return message != null && message.contains("BUSYGROUP");
+      return isGroupAlreadyExists(exception);
     }
+  }
+
+  static boolean isGroupAlreadyExists(Throwable exception) {
+    Throwable cause = exception;
+    while (cause != null) {
+      String message = cause.getMessage();
+      if (message != null && message.contains("BUSYGROUP")) {
+        return true;
+      }
+      cause = cause.getCause();
+    }
+    return false;
   }
 
   private void process(MapRecord<String, Object, Object> record) {

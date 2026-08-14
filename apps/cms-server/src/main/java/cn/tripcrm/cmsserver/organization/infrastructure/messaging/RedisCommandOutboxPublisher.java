@@ -12,7 +12,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.connection.stream.StreamRecords;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -37,7 +36,7 @@ public class RedisCommandOutboxPublisher {
       """;
 
   private final JdbcOperations jdbc;
-  private final StringRedisTemplate redis;
+  private final IntegrationRedisClient redis;
   private final String commandStream;
 
   /**
@@ -49,7 +48,7 @@ public class RedisCommandOutboxPublisher {
    */
   public RedisCommandOutboxPublisher(
       JdbcOperations jdbc,
-      StringRedisTemplate redis,
+      IntegrationRedisClient redis,
       @Value("${integration.redis.cms-command-stream:tripcrm:cms:membership-commands}")
           String commandStream) {
     this.jdbc = jdbc;

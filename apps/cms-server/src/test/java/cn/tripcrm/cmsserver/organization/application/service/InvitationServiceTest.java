@@ -33,6 +33,7 @@ import static org.mockito.Mockito.when;
 class InvitationServiceTest {
 
   private static final Instant NOW = Instant.parse("2026-07-17T08:00:00Z");
+  private static final Instant UNEXPIRED_INVITATION_TIME = Instant.parse("2099-07-17T08:00:00Z");
   private static final Long ADMIN_USER_ID = 42L;
   private static final Long ORGANIZATION_ID = 100L;
   private static final String ACCEPTANCE_LINK =
@@ -131,7 +132,7 @@ class InvitationServiceTest {
             OrganizationRole.MEMBER,
             "token-hash",
             InvitationStatus.PENDING,
-            NOW.plusSeconds(7L * 86_400L),
+            UNEXPIRED_INVITATION_TIME,
             null,
             null,
             0L,

@@ -9,7 +9,7 @@ import cn.tripcrm.cmsserver.organization.domain.model.OrganizationRole;
 /** Query representation of an invitation lifecycle. */
 public record InvitationView(
     Long id,
-    Long organizationId,
+    String organizationId,
     String invitedEmail,
     OrganizationRole role,
     InvitationStatus status,
@@ -25,7 +25,7 @@ public record InvitationView(
   public static InvitationView from(InvitationSnapshot snapshot) {
     return new InvitationView(
         snapshot.id(),
-        snapshot.organizationId(),
+        String.valueOf(snapshot.organizationId()),
         snapshot.invitedEmail(),
         snapshot.role(),
         snapshot.status(),

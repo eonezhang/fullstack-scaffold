@@ -32,6 +32,8 @@ class ApiGatewayStartupIntegrationTest {
   private static final int REDIS_PORT = 6379;
   private static final String LOGIN_PATH = "/login";
   private static final String REDIS_IMAGE = "redis:7-alpine";
+  private static final String TOOL_HTML_PATH = "/tool.html";
+  private static final String TOOL_PAGE_PATH = "/tool";
   private static final HttpClient HTTP_CLIENT = HttpClient.newHttpClient();
 
   @Container
@@ -57,6 +59,30 @@ class ApiGatewayStartupIntegrationTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     assertThat(response.body()).contains("/oauth2/authorization/sas");
+  }
+
+  @Test
+  void redirectsAnonymousToolPageToLoginAfterStartup() throws Exception {
+    HttpRequest request =
+        HttpRequest.newBuilder(URI.create("http://localhost:" + serverPort + TOOL_PAGE_PATH))
+            .GET()
+            .build();
+    HttpResponse<String> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
+
+    assertThat(response.statusCode()).isEqualTo(302);
+    assertThat(response.headers().firstValue("Location")).contains("/oauth2/authorization/sas");
+  }
+
+  @Test
+  void redirectsAnonymousToolHtmlAssetToLoginAfterStartup() throws Exception {
+    HttpRequest request =
+        HttpRequest.newBuilder(URI.create("http://localhost:" + serverPort + TOOL_HTML_PATH))
+            .GET()
+            .build();
+    HttpResponse<String> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
+
+    assertThat(response.statusCode()).isEqualTo(302);
+    assertThat(response.headers().firstValue("Location")).contains("/oauth2/authorization/sas");
   }
 
   @TestConfiguration(proxyBeanMethods = false)

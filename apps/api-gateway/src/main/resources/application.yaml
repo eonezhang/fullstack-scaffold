@@ -1,6 +1,18 @@
 spring:
   application:
     name: api-gateway
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          no-store: true
+        period: 0
+      chain:
+        cache: false
+      static-locations:
+        - file:apps/api-gateway/src/main/resources/static/
+        - file:src/main/resources/static/
+        - classpath:/static/
   security:
     oauth2:
       client:
@@ -37,6 +49,10 @@ spring:
               uri: ${AUTH_SERVER_URI:http://localhost:9000}
               predicates:
                 - Path=/users/register
+            - id: auth-userinfo
+              uri: ${AUTH_SERVER_URI:http://localhost:9000}
+              predicates:
+                - Path=/userinfo
             - id: cms-organizations
               uri: ${CMS_SERVER_URI:http://localhost:9001}
               predicates:
